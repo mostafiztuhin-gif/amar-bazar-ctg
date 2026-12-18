@@ -205,10 +205,12 @@
         function registerInlineServiceWorker() {
           if (!('serviceWorker' in navigator)) return;
           const swCode = `
-            const CACHE_NAME = 'amar-bazar-singlefile-v1';
+            const CACHE_NAME = 'amar-bazar-singlefile-v2';
             const PRECACHE_URLS = [
               self.location.origin + '/',
-              'https://cdn.tailwindcss.com'
+              'https://cdn.tailwindcss.com',
+              'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js',
+              'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js'
             ];
 
             self.addEventListener('install', (event) => {
@@ -278,6 +280,10 @@
         const STORAGE_ADMIN_PIN_KEY = 'amar_bazar_admin_pin_v1';
         const STORAGE_QUOTES_KEY = 'amar_bazar_quotes_v1';
         const STORAGE_APP_INFO_KEY = 'amar_bazar_app_info_v1';
+        const STORAGE_MASTER_CACHE_KEY = 'amar_bazar_master_cache_v1';
+        const STORAGE_PERSONAL_STATE_KEY = 'amar_bazar_personal_state_v1';
+        const STORAGE_PERSONAL_CUSTOM_KEY = 'amar_bazar_personal_custom_v1';
+        const STORAGE_PENDING_CLOUD_PUSH_KEY = 'amar_bazar_pending_cloud_push_v1';
         const DEFAULT_ADMIN_PIN = '1234';
 
         const QUANTITY_UNITS = [
@@ -561,6 +567,10 @@
             developerNameEnField: 'ডেভেলপারের নাম (ইংরেজি - ২য় লাইন)',
             appInfoRequiredError: 'অনুগ্রহ করে বিবরণ এবং ডেভেলপারের নাম লিখুন।',
             appInfoUpdatedToast: 'অ্যাপের তথ্য সংরক্ষিত হয়েছে।',
+            cloudSynced: 'ক্লাউডে সিঙ্ক হয়েছে ✓',
+            cloudSyncing: 'সিঙ্ক হচ্ছে...',
+            cloudOffline: 'অফলাইন - সিঙ্ক করতে ইন্টারনেট দিন',
+            cloudError: 'সিঙ্ক ত্রুটি - লোকালি সংরক্ষিত',
           },
           en: {
             appTitle: 'My Shopping',
@@ -658,6 +668,10 @@
             developerNameEnField: 'Developer Name (English - Line 2)',
             appInfoRequiredError: 'Please enter the description and developer name.',
             appInfoUpdatedToast: 'App info updated successfully.',
+            cloudSynced: 'Synced to Cloud ✓',
+            cloudSyncing: 'Syncing...',
+            cloudOffline: 'Offline - Connect internet to sync',
+            cloudError: 'Sync error - Saved locally',
           },
         };
 
@@ -726,26 +740,36 @@
           };
         }
 
-        function loadInitialCategories() {
-          try {
-            const raw = localStorage.getItem(STORAGE_CATEGORIES_KEY);
-            if (!raw) return structuredClone(DEFAULT_CATEGORIES);
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              return parsed.map((cat) => ({
-                ...cat,
-                items: Array.isArray(cat.items)
-                  ? cat.items.map((item) => ({
-                      ...normalizeEntry(item),
-                      subItems: Array.isArray(item.subItems)
-                        ? item.subItems.map((sub) => normalizeEntry(sub))
-                        : [],
-                    }))
-                  : [],
-              }));
-            }
-          } catch {}
-          return structuredClone(DEFAULT_CATEGORIES);
+        function stripPersonalFromSubItem(sub) {
+          return {
+            id: sub.id,
+            nameBn: sub.nameBn,
+            nameEn: sub.nameEn,
+            ...(sub.isCustom ? { isCustom: true } : {}),
+          };
+        }
+
+        function stripPersonalFromItem(item) {
+          return {
+            id: item.id,
+            nameBn: item.nameBn,
+            nameEn: item.nameEn,
+            subItems: Array.isArray(item.subItems)
+              ? item.subItems.map(stripPersonalFromSubItem)
+              : [],
+            ...(item.isCustom ? { isCustom: true } : {}),
+          };
+        }
+
+        function stripPersonalFromCategories(categories) {
+          return (Array.isArray(categories) ? categories : []).map((cat) => ({
+            id: cat.id,
+            nameBn: cat.nameBn,
+            nameEn: cat.nameEn,
+            iconKey: cat.iconKey || 'custom',
+            items: Array.isArray(cat.items) ? cat.items.map(stripPersonalFromItem) : [],
+            ...(cat.isCustom ? { isCustom: true } : {}),
+          }));
         }
 
         function loadInitialLanguage() {
@@ -754,24 +778,6 @@
             if (raw === 'bn' || raw === 'en') return raw;
           } catch {}
           return 'bn';
-        }
-
-        function loadInitialAdminPin() {
-          try {
-            const raw = localStorage.getItem(STORAGE_ADMIN_PIN_KEY);
-            if (raw && raw.trim().length >= 4) return raw.trim();
-          } catch {}
-          return DEFAULT_ADMIN_PIN;
-        }
-
-        function loadInitialQuotes() {
-          try {
-            const raw = localStorage.getItem(STORAGE_QUOTES_KEY);
-            if (!raw) return structuredClone(DEFAULT_QUOTES);
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) return parsed;
-          } catch {}
-          return structuredClone(DEFAULT_QUOTES);
         }
 
         function splitLegacyCredit(legacyCredit, defaultLabel, defaultName) {
@@ -788,58 +794,355 @@
           return { label: defaultLabel, name: legacyCredit.trim() };
         }
 
-        function loadInitialAppInfo() {
+        function sanitizeAppInfo(raw) {
+          if (!raw || typeof raw !== 'object') return { ...DEFAULT_APP_INFO };
+          const legacyBn = splitLegacyCredit(
+            raw.creditBn,
+            DEFAULT_APP_INFO.creditLabelBn,
+            DEFAULT_APP_INFO.developerNameBn
+          );
+          const legacyEn = splitLegacyCredit(
+            raw.creditEn,
+            DEFAULT_APP_INFO.creditLabelEn,
+            DEFAULT_APP_INFO.developerNameEn
+          );
+          return {
+            descBn:
+              typeof raw.descBn === 'string' && raw.descBn.trim()
+                ? raw.descBn
+                : DEFAULT_APP_INFO.descBn,
+            descEn:
+              typeof raw.descEn === 'string' && raw.descEn.trim()
+                ? raw.descEn
+                : DEFAULT_APP_INFO.descEn,
+            creditLabelBn:
+              typeof raw.creditLabelBn === 'string' ? raw.creditLabelBn : legacyBn.label,
+            creditLabelEn:
+              typeof raw.creditLabelEn === 'string' ? raw.creditLabelEn : legacyEn.label,
+            developerNameBn:
+              typeof raw.developerNameBn === 'string' && raw.developerNameBn.trim()
+                ? raw.developerNameBn
+                : legacyBn.name,
+            developerNameEn:
+              typeof raw.developerNameEn === 'string' && raw.developerNameEn.trim()
+                ? raw.developerNameEn
+                : legacyEn.name,
+          };
+        }
+
+        function emptyPersonalCustom() {
+          return { categories: [], itemsByCatId: {}, subItemsByItemId: {} };
+        }
+
+        function loadInitialData() {
+          let personalState = {};
+          let personalCustom = emptyPersonalCustom();
+          let masterCategories = structuredClone(DEFAULT_CATEGORIES);
+          let masterQuotes = structuredClone(DEFAULT_QUOTES);
+          let masterAppInfo = { ...DEFAULT_APP_INFO };
+          let masterAdminPin = DEFAULT_ADMIN_PIN;
+          let pendingCloudPush = false;
+
           try {
-            const raw = localStorage.getItem(STORAGE_APP_INFO_KEY);
-            if (!raw) return { ...DEFAULT_APP_INFO };
-            const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object') {
-              const legacyBn = splitLegacyCredit(
-                parsed.creditBn,
-                DEFAULT_APP_INFO.creditLabelBn,
-                DEFAULT_APP_INFO.developerNameBn
-              );
-              const legacyEn = splitLegacyCredit(
-                parsed.creditEn,
-                DEFAULT_APP_INFO.creditLabelEn,
-                DEFAULT_APP_INFO.developerNameEn
-              );
-              return {
-                descBn:
-                  typeof parsed.descBn === 'string' && parsed.descBn.trim()
-                    ? parsed.descBn
-                    : DEFAULT_APP_INFO.descBn,
-                descEn:
-                  typeof parsed.descEn === 'string' && parsed.descEn.trim()
-                    ? parsed.descEn
-                    : DEFAULT_APP_INFO.descEn,
-                creditLabelBn:
-                  typeof parsed.creditLabelBn === 'string' ? parsed.creditLabelBn : legacyBn.label,
-                creditLabelEn:
-                  typeof parsed.creditLabelEn === 'string' ? parsed.creditLabelEn : legacyEn.label,
-                developerNameBn:
-                  typeof parsed.developerNameBn === 'string' && parsed.developerNameBn.trim()
-                    ? parsed.developerNameBn
-                    : legacyBn.name,
-                developerNameEn:
-                  typeof parsed.developerNameEn === 'string' && parsed.developerNameEn.trim()
-                    ? parsed.developerNameEn
-                    : legacyEn.name,
-              };
+            pendingCloudPush = localStorage.getItem(STORAGE_PENDING_CLOUD_PUSH_KEY) === '1';
+          } catch {}
+
+          // Load personal state if already initialized
+          let hasPersonalState = false;
+          try {
+            const rawPersonal = localStorage.getItem(STORAGE_PERSONAL_STATE_KEY);
+            if (rawPersonal) {
+              const parsed = JSON.parse(rawPersonal);
+              if (parsed && typeof parsed === 'object') {
+                personalState = parsed;
+                hasPersonalState = true;
+              }
             }
           } catch {}
-          return { ...DEFAULT_APP_INFO };
+
+          // Load personal custom entries
+          try {
+            const rawCustom = localStorage.getItem(STORAGE_PERSONAL_CUSTOM_KEY);
+            if (rawCustom) {
+              const parsed = JSON.parse(rawCustom);
+              if (parsed && typeof parsed === 'object') {
+                personalCustom = {
+                  categories: Array.isArray(parsed.categories) ? parsed.categories : [],
+                  itemsByCatId:
+                    parsed.itemsByCatId && typeof parsed.itemsByCatId === 'object'
+                      ? parsed.itemsByCatId
+                      : {},
+                  subItemsByItemId:
+                    parsed.subItemsByItemId && typeof parsed.subItemsByItemId === 'object'
+                      ? parsed.subItemsByItemId
+                      : {},
+                };
+              }
+            }
+          } catch {}
+
+          // Load cached master data
+          let hasMasterCache = false;
+          try {
+            const rawMaster = localStorage.getItem(STORAGE_MASTER_CACHE_KEY);
+            if (rawMaster) {
+              const parsed = JSON.parse(rawMaster);
+              if (parsed && typeof parsed === 'object') {
+                if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+                  masterCategories = stripPersonalFromCategories(parsed.categories);
+                }
+                if (Array.isArray(parsed.quotes)) masterQuotes = parsed.quotes;
+                if (parsed.appInfo && typeof parsed.appInfo === 'object') {
+                  masterAppInfo = sanitizeAppInfo(parsed.appInfo);
+                }
+                if (typeof parsed.adminPin === 'string' && parsed.adminPin.trim().length >= 4) {
+                  masterAdminPin = parsed.adminPin.trim();
+                }
+                hasMasterCache = true;
+              }
+            }
+          } catch {}
+
+          // One-time migration from legacy single-store localStorage keys
+          if (!hasMasterCache) {
+            try {
+              const rawPin = localStorage.getItem(STORAGE_ADMIN_PIN_KEY);
+              if (rawPin && rawPin.trim().length >= 4) masterAdminPin = rawPin.trim();
+            } catch {}
+            try {
+              const rawQuotes = localStorage.getItem(STORAGE_QUOTES_KEY);
+              if (rawQuotes) {
+                const parsedQuotes = JSON.parse(rawQuotes);
+                if (Array.isArray(parsedQuotes)) masterQuotes = parsedQuotes;
+              }
+            } catch {}
+            try {
+              const rawInfo = localStorage.getItem(STORAGE_APP_INFO_KEY);
+              if (rawInfo) masterAppInfo = sanitizeAppInfo(JSON.parse(rawInfo));
+            } catch {}
+            try {
+              const rawCats = localStorage.getItem(STORAGE_CATEGORIES_KEY);
+              if (rawCats) {
+                const parsedCats = JSON.parse(rawCats);
+                if (Array.isArray(parsedCats) && parsedCats.length > 0) {
+                  const defaultCatIds = new Set(DEFAULT_CATEGORIES.map((c) => c.id));
+                  const defaultItemIds = new Set();
+                  const defaultSubIds = new Set();
+                  DEFAULT_CATEGORIES.forEach((c) =>
+                    c.items.forEach((i) => {
+                      defaultItemIds.add(i.id);
+                      i.subItems.forEach((s) => defaultSubIds.add(s.id));
+                    })
+                  );
+
+                  const extractedMaster = [];
+                  parsedCats.forEach((cat) => {
+                    const isCustomCat = cat.isCustom && !defaultCatIds.has(cat.id);
+                    const normalizedItems = (Array.isArray(cat.items) ? cat.items : []).map((item) => {
+                      const normItem = normalizeEntry(item);
+                      if (!hasPersonalState && (normItem.checked || normItem.hasQuantity || normItem.quantityAmount || normItem.quantityUnit)) {
+                        personalState[normItem.id] = {
+                          checked: !!normItem.checked,
+                          hasQuantity: !!normItem.hasQuantity,
+                          quantityAmount: normItem.quantityAmount || '',
+                          quantityUnit: normItem.quantityUnit || '',
+                        };
+                      }
+                      const normSubs = (Array.isArray(normItem.subItems) ? normItem.subItems : []).map((sub) => {
+                        const ns = normalizeEntry(sub);
+                        if (!hasPersonalState && (ns.checked || ns.hasQuantity || ns.quantityAmount || ns.quantityUnit)) {
+                          personalState[ns.id] = {
+                            checked: !!ns.checked,
+                            hasQuantity: !!ns.hasQuantity,
+                            quantityAmount: ns.quantityAmount || '',
+                            quantityUnit: ns.quantityUnit || '',
+                          };
+                        }
+                        return ns;
+                      });
+                      return { ...normItem, subItems: normSubs };
+                    });
+
+                    if (isCustomCat) {
+                      personalCustom.categories.push({
+                        id: cat.id,
+                        nameBn: cat.nameBn,
+                        nameEn: cat.nameEn,
+                        iconKey: cat.iconKey || 'custom',
+                        isPersonal: true,
+                        items: normalizedItems.map(stripPersonalFromItem),
+                      });
+                    } else {
+                      const masterItems = [];
+                      normalizedItems.forEach((item) => {
+                        if (item.isCustom && !defaultItemIds.has(item.id)) {
+                          personalCustom.itemsByCatId[cat.id] = personalCustom.itemsByCatId[cat.id] || [];
+                          personalCustom.itemsByCatId[cat.id].push({
+                            ...stripPersonalFromItem(item),
+                            isPersonal: true,
+                          });
+                        } else {
+                          const masterSubs = [];
+                          item.subItems.forEach((sub) => {
+                            if (sub.isCustom && !defaultSubIds.has(sub.id)) {
+                              personalCustom.subItemsByItemId[item.id] = personalCustom.subItemsByItemId[item.id] || [];
+                              personalCustom.subItemsByItemId[item.id].push({
+                                ...stripPersonalFromSubItem(sub),
+                                isPersonal: true,
+                              });
+                            } else {
+                              masterSubs.push(stripPersonalFromSubItem(sub));
+                            }
+                          });
+                          masterItems.push({
+                            id: item.id,
+                            nameBn: item.nameBn,
+                            nameEn: item.nameEn,
+                            subItems: masterSubs,
+                          });
+                        }
+                      });
+                      extractedMaster.push({
+                        id: cat.id,
+                        nameBn: cat.nameBn,
+                        nameEn: cat.nameEn,
+                        iconKey: cat.iconKey || 'custom',
+                        items: masterItems,
+                      });
+                    }
+                  });
+                  if (extractedMaster.length > 0) masterCategories = extractedMaster;
+                }
+              }
+            } catch {}
+          }
+
+          return {
+            masterData: {
+              categories: stripPersonalFromCategories(masterCategories),
+              quotes: masterQuotes,
+              appInfo: masterAppInfo,
+              adminPin: masterAdminPin,
+            },
+            personalState,
+            personalCustom,
+            pendingCloudPush,
+          };
         }
 
-        function saveCategories() {
+        function applyPersonalState(entry, personalState) {
+          const ps = personalState[entry.id] || {};
+          return {
+            ...entry,
+            checked: !!ps.checked,
+            hasQuantity: !!ps.hasQuantity,
+            quantityAmount: typeof ps.quantityAmount === 'string' ? ps.quantityAmount : '',
+            quantityUnit: typeof ps.quantityUnit === 'string' ? ps.quantityUnit : '',
+          };
+        }
+
+        function buildMergedCategories(masterCategories, personalCustom, personalState) {
+          const mergeSub = (sub, isPersonalFlag) =>
+            applyPersonalState(
+              {
+                id: sub.id,
+                nameBn: sub.nameBn,
+                nameEn: sub.nameEn,
+                ...(isPersonalFlag || sub.isPersonal ? { isPersonal: true } : {}),
+              },
+              personalState
+            );
+
+          const mergeItem = (item, isPersonalFlag) => {
+            const masterSubs = Array.isArray(item.subItems) ? item.subItems : [];
+            const customSubs = Array.isArray(personalCustom.subItemsByItemId[item.id])
+              ? personalCustom.subItemsByItemId[item.id]
+              : [];
+            return applyPersonalState(
+              {
+                id: item.id,
+                nameBn: item.nameBn,
+                nameEn: item.nameEn,
+                ...(isPersonalFlag || item.isPersonal ? { isPersonal: true } : {}),
+                subItems: [
+                  ...masterSubs.map((s) => mergeSub(s, false)),
+                  ...customSubs.map((s) => mergeSub(s, true)),
+                ],
+              },
+              personalState
+            );
+          };
+
+          const mergedMaster = (Array.isArray(masterCategories) ? masterCategories : []).map((cat) => {
+            const masterItems = Array.isArray(cat.items) ? cat.items : [];
+            const customItems = Array.isArray(personalCustom.itemsByCatId[cat.id])
+              ? personalCustom.itemsByCatId[cat.id]
+              : [];
+            return {
+              id: cat.id,
+              nameBn: cat.nameBn,
+              nameEn: cat.nameEn,
+              iconKey: cat.iconKey || 'custom',
+              items: [
+                ...masterItems.map((i) => mergeItem(i, false)),
+                ...customItems.map((i) => mergeItem(i, true)),
+              ],
+            };
+          });
+
+          const mergedPersonalCats = (Array.isArray(personalCustom.categories)
+            ? personalCustom.categories
+            : []
+          ).map((cat) => ({
+            id: cat.id,
+            nameBn: cat.nameBn,
+            nameEn: cat.nameEn,
+            iconKey: cat.iconKey || 'custom',
+            isPersonal: true,
+            items: (Array.isArray(cat.items) ? cat.items : []).map((i) => mergeItem(i, true)),
+          }));
+
+          return [...mergedMaster, ...mergedPersonalCats];
+        }
+
+        function saveMasterCache() {
           try {
-            localStorage.setItem(STORAGE_CATEGORIES_KEY, JSON.stringify(state.categories));
+            localStorage.setItem(
+              STORAGE_MASTER_CACHE_KEY,
+              JSON.stringify({
+                categories: state.masterData.categories,
+                quotes: state.masterData.quotes,
+                appInfo: state.masterData.appInfo,
+                adminPin: state.masterData.adminPin,
+                updatedAt: new Date().toISOString(),
+              })
+            );
+            // Mirror legacy keys for seamless compatibility
+            localStorage.setItem(STORAGE_QUOTES_KEY, JSON.stringify(state.masterData.quotes));
+            localStorage.setItem(STORAGE_APP_INFO_KEY, JSON.stringify(state.masterData.appInfo));
+            localStorage.setItem(STORAGE_ADMIN_PIN_KEY, state.masterData.adminPin);
           } catch {}
         }
 
-        function saveQuotes() {
+        function savePersonalState() {
           try {
-            localStorage.setItem(STORAGE_QUOTES_KEY, JSON.stringify(state.quotes));
+            localStorage.setItem(STORAGE_PERSONAL_STATE_KEY, JSON.stringify(state.personalState));
+          } catch {}
+        }
+
+        function savePersonalCustom() {
+          try {
+            localStorage.setItem(STORAGE_PERSONAL_CUSTOM_KEY, JSON.stringify(state.personalCustom));
+          } catch {}
+        }
+
+        function savePendingCloudPushFlag() {
+          try {
+            if (state.pendingCloudPush) {
+              localStorage.setItem(STORAGE_PENDING_CLOUD_PUSH_KEY, '1');
+            } else {
+              localStorage.removeItem(STORAGE_PENDING_CLOUD_PUSH_KEY);
+            }
           } catch {}
         }
 
@@ -849,16 +1152,12 @@
           } catch {}
         }
 
-        function saveAdminPin() {
-          try {
-            localStorage.setItem(STORAGE_ADMIN_PIN_KEY, state.adminPin);
-          } catch {}
-        }
-
-        function saveAppInfo() {
-          try {
-            localStorage.setItem(STORAGE_APP_INFO_KEY, JSON.stringify(state.appInfo));
-          } catch {}
+        function rebuildCategories() {
+          state.categories = buildMergedCategories(
+            state.masterData.categories,
+            state.personalCustom,
+            state.personalState
+          );
         }
 
         const BN_MONTHS = [
@@ -1041,24 +1340,36 @@
         // =====================================================================
         // 5. Application State
         // =====================================================================
-        const initialQuotes = loadInitialQuotes();
+        const initialData = loadInitialData();
+        const initialQuotes = initialData.masterData.quotes;
         const isStandalone =
           window.matchMedia('(display-mode: standalone)').matches ||
           window.navigator.standalone === true;
         const isIOSDevice = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+        const initialOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
 
         const state = {
-          categories: loadInitialCategories(),
+          masterData: initialData.masterData,
+          personalState: initialData.personalState,
+          personalCustom: initialData.personalCustom,
+          categories: buildMergedCategories(
+            initialData.masterData.categories,
+            initialData.personalCustom,
+            initialData.personalState
+          ),
           language: loadInitialLanguage(),
-          adminPin: loadInitialAdminPin(),
+          adminPin: initialData.masterData.adminPin,
           quotes: initialQuotes,
-          appInfo: loadInitialAppInfo(),
+          appInfo: initialData.masterData.appInfo,
           activeQuoteId:
             initialQuotes.length > 0
               ? initialQuotes[Math.floor(Math.random() * initialQuotes.length)].id
               : '',
           isAdminMode: false,
-          isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
+          isOnline: initialOnline,
+          cloudSyncStatus: initialOnline ? 'syncing' : 'offline', // 'synced' | 'syncing' | 'offline' | 'error'
+          pendingCloudPush: initialData.pendingCloudPush,
+          pendingRemoteRender: false,
           deferredPrompt: null,
           isInstalled: isStandalone,
           isIOS: isIOSDevice,
@@ -1074,6 +1385,234 @@
           toastMessage: null,
           toastTimer: null,
         };
+
+        // Persist migrated master & personal stores once if not yet created
+        try {
+          if (!localStorage.getItem(STORAGE_MASTER_CACHE_KEY)) saveMasterCache();
+          if (!localStorage.getItem(STORAGE_PERSONAL_STATE_KEY)) savePersonalState();
+          if (!localStorage.getItem(STORAGE_PERSONAL_CUSTOM_KEY)) savePersonalCustom();
+        } catch {}
+
+        // =====================================================================
+        // 5b. Firestore Real-Time Sync (appData/masterConfig)
+        // =====================================================================
+        let unsubscribeMasterSnapshot = null;
+
+        function handleFirestoreError(error, operationType, path) {
+          console.error(
+            'Firestore Error:',
+            JSON.stringify({
+              operationType,
+              path,
+              code: error && error.code ? error.code : 'unknown',
+              message: error && error.message ? error.message : String(error),
+            })
+          );
+        }
+
+        function getCloudStatusMeta() {
+          const t = TRANSLATIONS[state.language];
+          if (!state.isOnline || state.cloudSyncStatus === 'offline') {
+            return {
+              text: t.cloudOffline,
+              cls: 'bg-slate-100 text-slate-700 border-slate-300',
+              retryable: false,
+            };
+          }
+          if (state.cloudSyncStatus === 'synced') {
+            return {
+              text: t.cloudSynced,
+              cls: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+              retryable: false,
+            };
+          }
+          if (state.cloudSyncStatus === 'error') {
+            return {
+              text: t.cloudError,
+              cls: 'bg-rose-50 text-rose-700 border-rose-200 cursor-pointer hover:bg-rose-100',
+              retryable: true,
+            };
+          }
+          return {
+            text: t.cloudSyncing,
+            cls: 'bg-amber-100 text-amber-800 border-amber-300',
+            retryable: false,
+          };
+        }
+
+        function updateAdminSyncBadgeOnly() {
+          const badgeEl = document.getElementById('admin-cloud-status');
+          if (!badgeEl) return;
+          const meta = getCloudStatusMeta();
+          badgeEl.textContent = meta.text;
+          badgeEl.className = `inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold whitespace-nowrap ${meta.cls}`;
+          badgeEl.disabled = !meta.retryable;
+        }
+
+        function shouldDeferRemoteRender() {
+          const activeEl = document.activeElement;
+          if (activeEl && activeEl.matches && activeEl.matches('[data-amount-input="true"]')) {
+            return true;
+          }
+          return ['entry', 'edit-info', 'quotes', 'admin-pin', 'change-pin'].includes(state.activeModal);
+        }
+
+        function syncPersonalEntryState(entry) {
+          if (!entry || !entry.id) return;
+          state.personalState[entry.id] = {
+            checked: !!entry.checked,
+            hasQuantity: !!entry.hasQuantity,
+            quantityAmount: entry.quantityAmount || '',
+            quantityUnit: entry.quantityUnit || '',
+          };
+          savePersonalState();
+        }
+
+        async function pushMasterDataToCloud() {
+          if (!navigator.onLine) {
+            state.pendingCloudPush = true;
+            savePendingCloudPushFlag();
+            state.cloudSyncStatus = 'offline';
+            updateAdminSyncBadgeOnly();
+            return;
+          }
+
+          const fb = window.__AMAR_BAZAR_FIREBASE__;
+          if (!fb || !fb.isReady) {
+            state.pendingCloudPush = true;
+            savePendingCloudPushFlag();
+            state.cloudSyncStatus = 'syncing';
+            updateAdminSyncBadgeOnly();
+            if (typeof window.__AMAR_BAZAR_INIT_FIREBASE__ === 'function') {
+              window.__AMAR_BAZAR_INIT_FIREBASE__();
+            }
+            return;
+          }
+
+          state.cloudSyncStatus = 'syncing';
+          updateAdminSyncBadgeOnly();
+
+          const payload = {
+            categories: stripPersonalFromCategories(state.masterData.categories),
+            quotes: state.masterData.quotes,
+            appInfo: state.masterData.appInfo,
+            adminPin: state.masterData.adminPin,
+            updatedAt: new Date().toISOString(),
+          };
+
+          try {
+            await fb.setDoc(fb.masterDocRef, payload, { merge: true });
+            state.pendingCloudPush = false;
+            savePendingCloudPushFlag();
+            state.cloudSyncStatus = 'synced';
+            updateAdminSyncBadgeOnly();
+          } catch (error) {
+            handleFirestoreError(error, 'write', 'appData/masterConfig');
+            state.pendingCloudPush = true;
+            savePendingCloudPushFlag();
+            state.cloudSyncStatus = navigator.onLine ? 'error' : 'offline';
+            updateAdminSyncBadgeOnly();
+          }
+        }
+
+        function applyRemoteMasterSnapshot(data) {
+          if (!data || typeof data !== 'object') return;
+
+          if (Array.isArray(data.categories) && data.categories.length > 0) {
+            state.masterData.categories = stripPersonalFromCategories(data.categories);
+          }
+          if (Array.isArray(data.quotes)) {
+            state.masterData.quotes = data.quotes;
+            state.quotes = data.quotes;
+            if (
+              state.quotes.length > 0 &&
+              !state.quotes.some((q) => q.id === state.activeQuoteId)
+            ) {
+              state.activeQuoteId = state.quotes[Math.floor(Math.random() * state.quotes.length)].id;
+            }
+          }
+          if (data.appInfo && typeof data.appInfo === 'object') {
+            state.masterData.appInfo = sanitizeAppInfo(data.appInfo);
+            state.appInfo = state.masterData.appInfo;
+          }
+          if (typeof data.adminPin === 'string' && data.adminPin.trim().length >= 4) {
+            state.masterData.adminPin = data.adminPin.trim();
+            state.adminPin = state.masterData.adminPin;
+          }
+
+          saveMasterCache();
+          rebuildCategories();
+
+          if (shouldDeferRemoteRender()) {
+            state.pendingRemoteRender = true;
+            updateAdminSyncBadgeOnly();
+          } else {
+            state.pendingRemoteRender = false;
+            render();
+          }
+        }
+
+        function stopFirestoreListener() {
+          if (typeof unsubscribeMasterSnapshot === 'function') {
+            unsubscribeMasterSnapshot();
+            unsubscribeMasterSnapshot = null;
+          }
+        }
+
+        function startFirestoreListener() {
+          if (!navigator.onLine) {
+            state.cloudSyncStatus = 'offline';
+            updateAdminSyncBadgeOnly();
+            return;
+          }
+          const fb = window.__AMAR_BAZAR_FIREBASE__;
+          if (!fb || !fb.isReady) {
+            state.cloudSyncStatus = 'syncing';
+            updateAdminSyncBadgeOnly();
+            if (typeof window.__AMAR_BAZAR_INIT_FIREBASE__ === 'function') {
+              window.__AMAR_BAZAR_INIT_FIREBASE__();
+            }
+            return;
+          }
+          if (unsubscribeMasterSnapshot) return;
+
+          state.cloudSyncStatus = 'syncing';
+          updateAdminSyncBadgeOnly();
+
+          try {
+            unsubscribeMasterSnapshot = fb.onSnapshot(
+              fb.masterDocRef,
+              (snapshot) => {
+                if (state.pendingCloudPush) {
+                  pushMasterDataToCloud();
+                  return;
+                }
+                state.cloudSyncStatus = 'synced';
+                if (snapshot && snapshot.exists()) {
+                  applyRemoteMasterSnapshot(snapshot.data());
+                } else {
+                  updateAdminSyncBadgeOnly();
+                }
+              },
+              (error) => {
+                handleFirestoreError(error, 'get', 'appData/masterConfig');
+                state.cloudSyncStatus = navigator.onLine ? 'error' : 'offline';
+                updateAdminSyncBadgeOnly();
+              }
+            );
+          } catch (error) {
+            handleFirestoreError(error, 'get', 'appData/masterConfig');
+            state.cloudSyncStatus = navigator.onLine ? 'error' : 'offline';
+            updateAdminSyncBadgeOnly();
+          }
+        }
+
+        function flushPendingRemoteRenderIfSafe() {
+          if (state.pendingRemoteRender && !shouldDeferRemoteRender()) {
+            state.pendingRemoteRender = false;
+            render();
+          }
+        }
 
         function showToast(msg) {
           state.toastMessage = msg;
@@ -1328,9 +1867,15 @@
                   ? `
                   <div class="bg-amber-50 border-t border-amber-200">
                     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
-                      <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-900">
-                        ${iconSvg('shield-check', 'w-4 h-4 text-amber-700 shrink-0')}
-                        <span>${escapeHtml(t.adminModeLabel)}</span>
+                      <div class="inline-flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold text-amber-900">
+                        <span class="inline-flex items-center gap-1.5">
+                          ${iconSvg('shield-check', 'w-4 h-4 text-amber-700 shrink-0')}
+                          <span>${escapeHtml(t.adminModeLabel)}</span>
+                        </span>
+                        ${(() => {
+                          const meta = getCloudStatusMeta();
+                          return `<button id="admin-cloud-status" type="button" data-action="retry-cloud-sync" ${meta.retryable ? '' : 'disabled'} class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold whitespace-nowrap ${meta.cls}">${escapeHtml(meta.text)}</button>`;
+                        })()}
                       </div>
 
                       <div class="flex flex-wrap items-center gap-2">
@@ -2240,6 +2785,7 @@
             state.modalError = '';
             state.quoteFormOpen = false;
             state.editingQuoteId = null;
+            state.pendingRemoteRender = false;
             render();
             return;
           }
@@ -2254,6 +2800,15 @@
           const t = TRANSLATIONS[state.language];
 
           switch (action) {
+            case 'retry-cloud-sync':
+              if (state.pendingCloudPush) {
+                pushMasterDataToCloud();
+              } else {
+                stopFirestoreListener();
+                startFirestoreListener();
+              }
+              break;
+
             case 'logo-tap': {
               const now = Date.now();
               state.logoTaps = state.logoTaps.filter((ts) => now - ts <= 2500);
@@ -2304,21 +2859,10 @@
               break;
 
             case 'confirm-reset': {
-              state.categories.forEach((cat) => {
-                cat.items.forEach((item) => {
-                  item.checked = false;
-                  item.hasQuantity = false;
-                  item.quantityAmount = '';
-                  item.quantityUnit = '';
-                  item.subItems.forEach((sub) => {
-                    sub.checked = false;
-                    sub.hasQuantity = false;
-                    sub.quantityAmount = '';
-                    sub.quantityUnit = '';
-                  });
-                });
-              });
-              saveCategories();
+              // Personal reset only — never alters global master data in Firestore
+              state.personalState = {};
+              savePersonalState();
+              rebuildCategories();
               state.activeModal = null;
               render();
               break;
@@ -2372,7 +2916,7 @@
               const { item } = findEntry(catId, itemId);
               if (item) {
                 item.checked = !item.checked;
-                saveCategories();
+                syncPersonalEntryState(item);
                 render();
               }
               break;
@@ -2382,7 +2926,7 @@
               const { sub } = findEntry(catId, itemId, subId);
               if (sub) {
                 sub.checked = !sub.checked;
-                saveCategories();
+                syncPersonalEntryState(sub);
                 render();
               }
               break;
@@ -2395,7 +2939,7 @@
               if (target) {
                 target.hasQuantity = hasQty;
                 if (hasQty) target.checked = true;
-                saveCategories();
+                syncPersonalEntryState(target);
                 render();
               }
               break;
@@ -2408,7 +2952,7 @@
               if (target) {
                 target.quantityUnit = unit;
                 target.checked = true;
-                saveCategories();
+                syncPersonalEntryState(target);
                 render();
               }
               break;
@@ -2457,29 +3001,71 @@
               render();
               break;
 
-            case 'delete-category':
-              state.categories = state.categories.filter((c) => c.id !== catId);
-              saveCategories();
+            case 'delete-category': {
+              const prevLen = state.masterData.categories.length;
+              state.masterData.categories = state.masterData.categories.filter((c) => c.id !== catId);
+              if (state.masterData.categories.length !== prevLen) {
+                saveMasterCache();
+                pushMasterDataToCloud();
+              }
+              state.personalCustom.categories = state.personalCustom.categories.filter((c) => c.id !== catId);
+              delete state.personalCustom.itemsByCatId[catId];
+              savePersonalCustom();
+              rebuildCategories();
               render();
               break;
+            }
 
             case 'delete-item': {
-              const { cat } = findEntry(catId);
-              if (cat) {
-                cat.items = cat.items.filter((i) => i.id !== itemId);
-                saveCategories();
-                render();
+              let mutatedMaster = false;
+              const masterCat = state.masterData.categories.find((c) => c.id === catId);
+              if (masterCat) {
+                const prevLen = masterCat.items.length;
+                masterCat.items = masterCat.items.filter((i) => i.id !== itemId);
+                if (masterCat.items.length !== prevLen) mutatedMaster = true;
               }
+              const personalCat = state.personalCustom.categories.find((c) => c.id === catId);
+              if (personalCat) {
+                personalCat.items = personalCat.items.filter((i) => i.id !== itemId);
+                savePersonalCustom();
+              } else if (state.personalCustom.itemsByCatId[catId]) {
+                state.personalCustom.itemsByCatId[catId] = state.personalCustom.itemsByCatId[catId].filter((i) => i.id !== itemId);
+                savePersonalCustom();
+              }
+              if (mutatedMaster) {
+                saveMasterCache();
+                pushMasterDataToCloud();
+              }
+              rebuildCategories();
+              render();
               break;
             }
 
             case 'delete-sub': {
-              const { item } = findEntry(catId, itemId);
-              if (item) {
-                item.subItems = item.subItems.filter((s) => s.id !== subId);
-                saveCategories();
-                render();
+              let mutatedMaster = false;
+              const masterCat = state.masterData.categories.find((c) => c.id === catId);
+              const masterItem = masterCat ? masterCat.items.find((i) => i.id === itemId) : null;
+              if (masterItem) {
+                const prevLen = masterItem.subItems.length;
+                masterItem.subItems = masterItem.subItems.filter((s) => s.id !== subId);
+                if (masterItem.subItems.length !== prevLen) mutatedMaster = true;
               }
+              if (state.personalCustom.subItemsByItemId[itemId]) {
+                state.personalCustom.subItemsByItemId[itemId] = state.personalCustom.subItemsByItemId[itemId].filter((s) => s.id !== subId);
+                savePersonalCustom();
+              }
+              const personalCat = state.personalCustom.categories.find((c) => c.id === catId);
+              const personalItem = personalCat ? personalCat.items.find((i) => i.id === itemId) : null;
+              if (personalItem) {
+                personalItem.subItems = personalItem.subItems.filter((s) => s.id !== subId);
+                savePersonalCustom();
+              }
+              if (mutatedMaster) {
+                saveMasterCache();
+                pushMasterDataToCloud();
+              }
+              rebuildCategories();
+              render();
               break;
             }
 
@@ -2560,8 +3146,10 @@
 
             case 'delete-quote': {
               const qid = btn.getAttribute('data-quote-id');
-              state.quotes = state.quotes.filter((q) => q.id !== qid);
-              saveQuotes();
+              state.masterData.quotes = state.masterData.quotes.filter((q) => q.id !== qid);
+              state.quotes = state.masterData.quotes;
+              saveMasterCache();
+              pushMasterDataToCloud();
               render();
               break;
             }
@@ -2578,6 +3166,7 @@
               state.modalError = '';
               state.quoteFormOpen = false;
               state.editingQuoteId = null;
+              state.pendingRemoteRender = false;
               render();
               break;
           }
@@ -2595,7 +3184,7 @@
             if (entry) {
               entry.quantityAmount = targetEl.value;
               if (targetEl.value.trim()) entry.checked = true;
-              saveCategories();
+              syncPersonalEntryState(entry);
               syncCountersAndRowState(catId, itemId, subId);
             }
             return;
@@ -2607,6 +3196,13 @@
             state.modalError = '';
             errEl.classList.add('hidden');
             errEl.textContent = '';
+          }
+        });
+
+        // Apply any deferred cloud snapshot update once user finishes typing in an amount field
+        rootEl.addEventListener('focusout', (e) => {
+          if (e.target && e.target.matches && e.target.matches('[data-amount-input="true"]')) {
+            setTimeout(flushPendingRemoteRenderIfSafe, 150);
           }
         });
 
@@ -2631,70 +3227,181 @@
             const nameBn = bn || en;
             const nameEn = en || bn;
             const target = state.entryTarget;
+            let mutatedMaster = false;
 
             if (target.type === 'add-category') {
-              state.categories.push({
+              const newCat = {
                 id: createId('cat'),
                 nameBn,
                 nameEn,
                 iconKey: 'custom',
                 items: [],
                 isCustom: true,
-              });
+              };
+              if (state.isAdminMode) {
+                state.masterData.categories.push(newCat);
+                mutatedMaster = true;
+              } else {
+                state.personalCustom.categories.push({ ...newCat, isPersonal: true });
+                savePersonalCustom();
+              }
             } else if (target.type === 'add-item') {
-              const { cat } = findEntry(target.catId);
-              if (cat) {
-                cat.items.push({
-                  id: createId('item'),
-                  nameBn,
-                  nameEn,
-                  checked: false,
-                  hasQuantity: false,
-                  quantityAmount: '',
-                  quantityUnit: '',
-                  subItems: [],
-                  isCustom: true,
-                });
+              const newItem = {
+                id: createId('item'),
+                nameBn,
+                nameEn,
+                subItems: [],
+                isCustom: true,
+              };
+              if (state.isAdminMode) {
+                const masterCat = state.masterData.categories.find((c) => c.id === target.catId);
+                if (masterCat) {
+                  masterCat.items.push(newItem);
+                  mutatedMaster = true;
+                } else {
+                  const personalCat = state.personalCustom.categories.find((c) => c.id === target.catId);
+                  if (personalCat) {
+                    personalCat.items.push({ ...newItem, isPersonal: true });
+                    savePersonalCustom();
+                  }
+                }
+              } else {
+                const personalCat = state.personalCustom.categories.find((c) => c.id === target.catId);
+                if (personalCat) {
+                  personalCat.items.push({ ...newItem, isPersonal: true });
+                } else {
+                  state.personalCustom.itemsByCatId[target.catId] =
+                    state.personalCustom.itemsByCatId[target.catId] || [];
+                  state.personalCustom.itemsByCatId[target.catId].push({ ...newItem, isPersonal: true });
+                }
+                savePersonalCustom();
               }
             } else if (target.type === 'add-subitem') {
-              const { item } = findEntry(target.catId, target.itemId);
-              if (item) {
-                item.checked = false;
-                item.subItems.push({
-                  id: createId('sub'),
-                  nameBn,
-                  nameEn,
-                  checked: false,
-                  hasQuantity: false,
-                  quantityAmount: '',
-                  quantityUnit: '',
-                  isCustom: true,
-                });
+              const newSub = {
+                id: createId('sub'),
+                nameBn,
+                nameEn,
+                isCustom: true,
+              };
+              if (state.isAdminMode) {
+                const masterCat = state.masterData.categories.find((c) => c.id === target.catId);
+                const masterItem = masterCat ? masterCat.items.find((i) => i.id === target.itemId) : null;
+                if (masterItem) {
+                  masterItem.subItems.push(newSub);
+                  mutatedMaster = true;
+                } else {
+                  const personalCat = state.personalCustom.categories.find((c) => c.id === target.catId);
+                  const personalItem = personalCat
+                    ? personalCat.items.find((i) => i.id === target.itemId)
+                    : null;
+                  if (personalItem) {
+                    personalItem.subItems.push({ ...newSub, isPersonal: true });
+                  } else {
+                    state.personalCustom.subItemsByItemId[target.itemId] =
+                      state.personalCustom.subItemsByItemId[target.itemId] || [];
+                    state.personalCustom.subItemsByItemId[target.itemId].push({
+                      ...newSub,
+                      isPersonal: true,
+                    });
+                  }
+                  savePersonalCustom();
+                }
+              } else {
+                const personalCat = state.personalCustom.categories.find((c) => c.id === target.catId);
+                const personalItem = personalCat
+                  ? personalCat.items.find((i) => i.id === target.itemId)
+                  : null;
+                if (personalItem) {
+                  personalItem.subItems.push({ ...newSub, isPersonal: true });
+                } else {
+                  state.personalCustom.subItemsByItemId[target.itemId] =
+                    state.personalCustom.subItemsByItemId[target.itemId] || [];
+                  state.personalCustom.subItemsByItemId[target.itemId].push({
+                    ...newSub,
+                    isPersonal: true,
+                  });
+                }
+                savePersonalCustom();
+              }
+              if (state.personalState[target.itemId]) {
+                state.personalState[target.itemId].checked = false;
+                savePersonalState();
               }
             } else if (target.type === 'edit-category') {
-              const { cat } = findEntry(target.catId);
-              if (cat) {
-                cat.nameBn = nameBn;
-                cat.nameEn = nameEn;
+              const masterCat = state.masterData.categories.find((c) => c.id === target.catId);
+              if (masterCat) {
+                masterCat.nameBn = nameBn;
+                masterCat.nameEn = nameEn;
+                mutatedMaster = true;
+              } else {
+                const personalCat = state.personalCustom.categories.find((c) => c.id === target.catId);
+                if (personalCat) {
+                  personalCat.nameBn = nameBn;
+                  personalCat.nameEn = nameEn;
+                  savePersonalCustom();
+                }
               }
             } else if (target.type === 'edit-item') {
-              const { item } = findEntry(target.catId, target.itemId);
-              if (item) {
-                item.nameBn = nameBn;
-                item.nameEn = nameEn;
+              const masterCat = state.masterData.categories.find((c) => c.id === target.catId);
+              const masterItem = masterCat ? masterCat.items.find((i) => i.id === target.itemId) : null;
+              if (masterItem) {
+                masterItem.nameBn = nameBn;
+                masterItem.nameEn = nameEn;
+                mutatedMaster = true;
+              } else {
+                const list = state.personalCustom.itemsByCatId[target.catId];
+                const found = list ? list.find((i) => i.id === target.itemId) : null;
+                if (found) {
+                  found.nameBn = nameBn;
+                  found.nameEn = nameEn;
+                  savePersonalCustom();
+                } else {
+                  const pCat = state.personalCustom.categories.find((c) => c.id === target.catId);
+                  const pItem = pCat ? pCat.items.find((i) => i.id === target.itemId) : null;
+                  if (pItem) {
+                    pItem.nameBn = nameBn;
+                    pItem.nameEn = nameEn;
+                    savePersonalCustom();
+                  }
+                }
               }
             } else if (target.type === 'edit-subitem') {
-              const { sub } = findEntry(target.catId, target.itemId, target.subId);
-              if (sub) {
-                sub.nameBn = nameBn;
-                sub.nameEn = nameEn;
+              const masterCat = state.masterData.categories.find((c) => c.id === target.catId);
+              const masterItem = masterCat ? masterCat.items.find((i) => i.id === target.itemId) : null;
+              const masterSub = masterItem ? masterItem.subItems.find((s) => s.id === target.subId) : null;
+              if (masterSub) {
+                masterSub.nameBn = nameBn;
+                masterSub.nameEn = nameEn;
+                mutatedMaster = true;
+              } else {
+                const list = state.personalCustom.subItemsByItemId[target.itemId];
+                const found = list ? list.find((s) => s.id === target.subId) : null;
+                if (found) {
+                  found.nameBn = nameBn;
+                  found.nameEn = nameEn;
+                  savePersonalCustom();
+                } else {
+                  const pCat = state.personalCustom.categories.find((c) => c.id === target.catId);
+                  const pItem = pCat ? pCat.items.find((i) => i.id === target.itemId) : null;
+                  const pSub = pItem ? pItem.subItems.find((s) => s.id === target.subId) : null;
+                  if (pSub) {
+                    pSub.nameBn = nameBn;
+                    pSub.nameEn = nameEn;
+                    savePersonalCustom();
+                  }
+                }
               }
             }
 
-            saveCategories();
+            if (mutatedMaster) {
+              saveMasterCache();
+              pushMasterDataToCloud();
+            }
+            rebuildCategories();
             state.activeModal = null;
             state.entryTarget = null;
             state.modalError = '';
+            state.pendingRemoteRender = false;
             render();
             return;
           }
@@ -2705,6 +3412,7 @@
               state.isAdminMode = true;
               state.activeModal = null;
               state.modalError = '';
+              state.pendingRemoteRender = false;
               render();
             } else {
               state.modalError = t.adminPinWrongError;
@@ -2729,9 +3437,12 @@
               return;
             }
             state.adminPin = newPin;
-            saveAdminPin();
+            state.masterData.adminPin = newPin;
+            saveMasterCache();
+            pushMasterDataToCloud();
             state.activeModal = null;
             state.modalError = '';
+            state.pendingRemoteRender = false;
             render();
             showToast(t.pinUpdatedToast);
             return;
@@ -2763,9 +3474,12 @@
               developerNameBn: nBn || nEn,
               developerNameEn: nEn || nBn,
             };
-            saveAppInfo();
+            state.masterData.appInfo = state.appInfo;
+            saveMasterCache();
+            pushMasterDataToCloud();
             state.activeModal = null;
             state.modalError = '';
+            state.pendingRemoteRender = false;
             render();
             showToast(t.appInfoUpdatedToast);
             return;
@@ -2795,14 +3509,16 @@
             };
 
             if (state.editingQuoteId) {
-              state.quotes = state.quotes.map((q) =>
+              state.masterData.quotes = state.masterData.quotes.map((q) =>
                 q.id === state.editingQuoteId ? { id: q.id, ...payload } : q
               );
             } else {
-              state.quotes.push({ id: createId('quote'), ...payload });
+              state.masterData.quotes.push({ id: createId('quote'), ...payload });
             }
+            state.quotes = state.masterData.quotes;
 
-            saveQuotes();
+            saveMasterCache();
+            pushMasterDataToCloud();
             state.quoteFormOpen = false;
             state.editingQuoteId = null;
             state.modalError = '';
@@ -2822,18 +3538,37 @@
             state.modalError = '';
             state.quoteFormOpen = false;
             state.editingQuoteId = null;
+            state.pendingRemoteRender = false;
           }
           render();
         });
 
-        // Network & PWA Install listeners
+        // Network, Firebase Ready & PWA Install listeners
         window.addEventListener('online', () => {
           state.isOnline = true;
           render();
+          if (state.pendingCloudPush) {
+            pushMasterDataToCloud();
+          }
+          startFirestoreListener();
         });
         window.addEventListener('offline', () => {
           state.isOnline = false;
+          state.cloudSyncStatus = 'offline';
+          stopFirestoreListener();
           render();
+        });
+        window.addEventListener('amar-bazar-firebase-ready', () => {
+          if (state.isOnline) {
+            if (state.pendingCloudPush) {
+              pushMasterDataToCloud();
+            }
+            startFirestoreListener();
+          }
+        });
+        window.addEventListener('amar-bazar-firebase-error', () => {
+          state.cloudSyncStatus = navigator.onLine ? 'error' : 'offline';
+          updateAdminSyncBadgeOnly();
         });
         window.addEventListener('beforeinstallprompt', (e) => {
           e.preventDefault();
@@ -2846,9 +3581,63 @@
           render();
         });
 
-        // Initial render
+        // Initial instant offline-first render
         render();
+        if (window.__AMAR_BAZAR_FIREBASE__ && window.__AMAR_BAZAR_FIREBASE__.isReady) {
+          startFirestoreListener();
+        }
       })();
+    </script>
+
+    <!-- Firebase Modular SDK v10 via CDN (loads asynchronously without blocking offline first paint) -->
+    <script type="module">
+      const firebaseConfig = {
+        apiKey: "AIzaSyCGRCnGsjD60L_YLwI4zlr5x8f0",
+        authDomain: "amar-bazar-5f9a4.firebaseapp.com",
+        projectId: "amar-bazar-5f9a4",
+        storageBucket: "amar-bazar-5f9a4.firebasestorage.app",
+        messagingSenderId: "889579115465",
+        appId: "1:889579115465:web:8b0e8a6aa",
+        measurementId: "G-ZB4H2RN3QJ"
+      };
+
+      let firebaseLoading = false;
+      let firebaseInitialized = false;
+
+      async function initFirebase() {
+        if (firebaseInitialized || firebaseLoading || !navigator.onLine) return;
+        firebaseLoading = true;
+        try {
+          const [{ initializeApp }, { getFirestore, doc, onSnapshot, setDoc }] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js'),
+          ]);
+
+          const app = initializeApp(firebaseConfig);
+          const db = getFirestore(app);
+          const masterDocRef = doc(db, 'appData', 'masterConfig');
+
+          window.__AMAR_BAZAR_FIREBASE__ = {
+            app,
+            db,
+            masterDocRef,
+            onSnapshot,
+            setDoc,
+            isReady: true,
+          };
+          firebaseInitialized = true;
+          window.dispatchEvent(new Event('amar-bazar-firebase-ready'));
+        } catch (err) {
+          console.warn('Firebase CDN unavailable (running offline from localStorage):', err);
+          window.dispatchEvent(new Event('amar-bazar-firebase-error'));
+        } finally {
+          firebaseLoading = false;
+        }
+      }
+
+      window.__AMAR_BAZAR_INIT_FIREBASE__ = initFirebase;
+      window.addEventListener('online', initFirebase);
+      initFirebase();
     </script>
   </body>
 </html>
