@@ -1,0 +1,2854 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>আমার বাজার / My Shopping</title>
+    <meta
+      name="description"
+      content="Offline-ready bilingual family grocery and market list app in Bengali and English."
+    />
+    <meta property="og:title" content="আমার বাজার / My Shopping" />
+    <meta
+      property="og:description"
+      content="Offline-ready bilingual family grocery and market list app in Bengali and English."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#15803d" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="আমার বাজার" />
+
+    <!-- Inline SVG App Icon -->
+    <link
+      id="app-favicon"
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='64' y1='48' x2='448' y2='464' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%2316A34A'/%3E%3Cstop offset='55%25' stop-color='%2315803D'/%3E%3Cstop offset='100%25' stop-color='%2314532D'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='256' cy='256' r='248' fill='url(%23g)'/%3E%3Ccircle cx='256' cy='256' r='230' stroke='%23BBF7D0' stroke-opacity='0.35' stroke-width='6'/%3E%3Cpath d='M188 182L224 120M324 182L288 120' stroke='%23FFFFFF' stroke-width='24' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M142 182H370L350 288C347 304 333 316 317 316H195C179 316 165 304 162 288L142 182Z' fill='%23FFFFFF' fill-opacity='0.14' stroke='%23FFFFFF' stroke-width='24' stroke-linejoin='round'/%3E%3Cpath d='M218 228V274M256 228V274M294 228V274' stroke='%23BBF7D0' stroke-width='20' stroke-linecap='round'/%3E%3Crect x='96' y='340' width='320' height='74' rx='37' fill='%23FFFFFF'/%3E%3Ctext x='256' y='390' text-anchor='middle' fill='%2314532D' font-family='sans-serif' font-weight='700' font-size='41'%3E%E0%A6%86%E0%A6%AE%E0%A6%BE%E0%A6%B0 %E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0%3C/text%3E%3C/svg%3E"
+    />
+    <link
+      id="apple-touch-icon"
+      rel="apple-touch-icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' fill='none'%3E%3Crect width='512' height='512' rx='96' fill='%2315803D'/%3E%3Ccircle cx='256' cy='256' r='224' fill='%2316A34A'/%3E%3Cpath d='M188 182L224 120M324 182L288 120' stroke='%23FFFFFF' stroke-width='24' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M142 182H370L350 288C347 304 333 316 317 316H195C179 316 165 304 162 288L142 182Z' fill='%23FFFFFF' fill-opacity='0.14' stroke='%23FFFFFF' stroke-width='24' stroke-linejoin='round'/%3E%3Cpath d='M218 228V274M256 228V274M294 228V274' stroke='%23BBF7D0' stroke-width='20' stroke-linecap='round'/%3E%3Crect x='96' y='340' width='320' height='74' rx='37' fill='%23FFFFFF'/%3E%3Ctext x='256' y='390' text-anchor='middle' fill='%2314532D' font-family='sans-serif' font-weight='700' font-size='41'%3E%E0%A6%86%E0%A6%AE%E0%A6%BE%E0%A6%B0 %E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0%3C/text%3E%3C/svg%3E"
+    />
+    <link id="pwa-manifest" rel="manifest" href="" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      if (window.tailwind) {
+        window.tailwind.config = {
+          theme: {
+            extend: {
+              fontFamily: {
+                sans: [
+                  'Plus Jakarta Sans',
+                  'Hind Siliguri',
+                  'Noto Sans Bengali',
+                  '-apple-system',
+                  'BlinkMacSystemFont',
+                  'sans-serif',
+                ],
+              },
+            },
+          },
+        };
+      }
+    </script>
+
+    <style>
+      :root {
+        --font-sans: 'Plus Jakarta Sans', 'Hind Siliguri', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
+      html {
+        font-family: var(--font-sans);
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        margin: 0;
+        background-color: #f8faf8;
+        color: #0f172a;
+        overflow-x: hidden;
+      }
+
+      .pb-safe {
+        padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-[#F8FAF8] text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+    <div id="app"></div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        // =====================================================================
+        // 1. PWA Manifest (Dynamic PNG + SVG Data URI) & Inline Service Worker
+        // =====================================================================
+        const APP_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+          <defs>
+            <linearGradient id="amarBazarHeaderBg" x1="64" y1="48" x2="448" y2="464" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#16A34A"/>
+              <stop offset="55%" stop-color="#15803D"/>
+              <stop offset="100%" stop-color="#14532D"/>
+            </linearGradient>
+          </defs>
+          <circle cx="256" cy="256" r="248" fill="url(#amarBazarHeaderBg)"/>
+          <circle cx="256" cy="256" r="230" stroke="#BBF7D0" stroke-opacity="0.35" stroke-width="6"/>
+          <path d="M188 182L224 120M324 182L288 120" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M142 182H370L350 288C347 304 333 316 317 316H195C179 316 165 304 162 288L142 182Z" fill="#FFFFFF" fill-opacity="0.14" stroke="#FFFFFF" stroke-width="24" stroke-linejoin="round"/>
+          <path d="M218 228V274M256 228V274M294 228V274" stroke="#BBF7D0" stroke-width="20" stroke-linecap="round"/>
+          <rect x="96" y="340" width="320" height="74" rx="37" fill="#FFFFFF"/>
+          <text x="256" y="390" text-anchor="middle" fill="#14532D" font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-weight="700" font-size="41">আমার বাজার</text>
+        </svg>`;
+
+        const SVG_DATA_URI = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(APP_ICON_SVG);
+
+        function setupManifestAndIcons() {
+          const baseManifest = {
+            id: window.location.pathname || '/',
+            name: 'আমার বাজার / My Shopping',
+            short_name: 'আমার বাজার',
+            description: 'Offline-ready bilingual family grocery and market list app in Bengali and English.',
+            theme_color: '#15803d',
+            background_color: '#F8FAF8',
+            display: 'standalone',
+            start_url: window.location.href,
+            scope: window.location.origin + '/',
+            icons: [
+              {
+                src: SVG_DATA_URI,
+                sizes: 'any',
+                type: 'image/svg+xml',
+                purpose: 'any',
+              },
+            ],
+          };
+
+          const setManifestLink = (manifestObj) => {
+            const manifestEl = document.getElementById('pwa-manifest');
+            if (!manifestEl) return;
+            try {
+              const json = JSON.stringify(manifestObj);
+              const blob = new Blob([json], { type: 'application/manifest+json' });
+              const blobUrl = URL.createObjectURL(blob);
+              manifestEl.setAttribute('href', blobUrl);
+            } catch {
+              manifestEl.setAttribute(
+                'href',
+                'data:application/manifest+json;charset=utf-8,' +
+                  encodeURIComponent(JSON.stringify(manifestObj))
+              );
+            }
+          };
+
+          setManifestLink(baseManifest);
+
+          // Rasterize SVG logo to 192x192 & 512x512 PNG for broader Android/iOS Home Screen compatibility
+          try {
+            const img = new Image();
+            img.onload = function () {
+              const renderPng = (size) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return null;
+                ctx.drawImage(img, 0, 0, size, size);
+                return canvas.toDataURL('image/png');
+              };
+              const png192 = renderPng(192);
+              const png512 = renderPng(512);
+              if (png192 && png512) {
+                const appleIcon = document.getElementById('apple-touch-icon');
+                if (appleIcon) appleIcon.setAttribute('href', png192);
+                setManifestLink({
+                  ...baseManifest,
+                  icons: [
+                    { src: png192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+                    { src: png512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+                    { src: png512, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+                    { src: SVG_DATA_URI, sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+                  ],
+                });
+              }
+            };
+            img.src = SVG_DATA_URI;
+          } catch {
+            // Keep SVG manifest fallback
+          }
+        }
+
+        function registerInlineServiceWorker() {
+          if (!('serviceWorker' in navigator)) return;
+          const swCode = `
+            const CACHE_NAME = 'amar-bazar-singlefile-v1';
+            const PRECACHE_URLS = [
+              self.location.origin + '/',
+              'https://cdn.tailwindcss.com'
+            ];
+
+            self.addEventListener('install', (event) => {
+              self.skipWaiting();
+              event.waitUntil(
+                caches.open(CACHE_NAME).then((cache) =>
+                  Promise.allSettled(
+                    PRECACHE_URLS.map((url) =>
+                      fetch(url, { mode: url.startsWith('http') && !url.startsWith(self.location.origin) ? 'no-cors' : 'cors' })
+                        .then((resp) => cache.put(url, resp))
+                        .catch(() => {})
+                    )
+                  )
+                )
+              );
+            });
+
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(
+                caches.keys().then((keys) =>
+                  Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+                ).then(() => self.clients.claim())
+              );
+            });
+
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                caches.match(event.request).then((cached) => {
+                  const networkFetch = fetch(event.request)
+                    .then((response) => {
+                      if (response && (response.status === 200 || response.type === 'opaque')) {
+                        const copy = response.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+                      }
+                      return response;
+                    })
+                    .catch(() => cached);
+                  return cached || networkFetch;
+                })
+              );
+            });
+          `;
+
+          try {
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swBlobUrl = URL.createObjectURL(blob);
+            navigator.serviceWorker.register(swBlobUrl).catch(() => {
+              // Browsers block blob: SW URLs by spec; fallback gracefully if sw.js isn't hosted separately
+              if (window.location.protocol === 'https:' || window.location.hostname === 'localhost') {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+              }
+            });
+          } catch {
+            // Ignore in unsupported contexts (e.g. file://)
+          }
+        }
+
+        setupManifestAndIcons();
+        registerInlineServiceWorker();
+
+        // =====================================================================
+        // 2. Constants, Storage Keys, Default Data & Translations
+        // =====================================================================
+        const STORAGE_CATEGORIES_KEY = 'amar_bazar_categories_v1';
+        const STORAGE_LANGUAGE_KEY = 'amar_bazar_language_v1';
+        const STORAGE_ADMIN_PIN_KEY = 'amar_bazar_admin_pin_v1';
+        const STORAGE_QUOTES_KEY = 'amar_bazar_quotes_v1';
+        const STORAGE_APP_INFO_KEY = 'amar_bazar_app_info_v1';
+        const DEFAULT_ADMIN_PIN = '1234';
+
+        const QUANTITY_UNITS = [
+          { id: 'g', labelBn: 'গ্রাম', labelEn: 'g' },
+          { id: 'kg', labelBn: 'কেজি', labelEn: 'kg' },
+          { id: 'L', labelBn: 'লিটার', labelEn: 'L' },
+          { id: 'pc', labelBn: 'টা', labelEn: 'pc' },
+          { id: 'dozen', labelBn: 'ডজন', labelEn: 'dozen' },
+          { id: 'lb', labelBn: 'পাউন্ড', labelEn: 'lb' },
+        ];
+
+        const DEFAULT_QUOTES = [
+          {
+            id: 'quote-baqarah-168',
+            textBn: 'হে মানবজাতি! পৃথিবীতে যা কিছু হালাল ও পবিত্র বস্তু রয়েছে, তা থেকে আহার করো।',
+            textEn: 'O mankind, eat from whatever is on earth that is lawful and good.',
+            refBn: '— সূরা আল-বাকারা ২:১৬৮',
+            refEn: '— Surah Al-Baqarah 2:168',
+          },
+          {
+            id: 'quote-araf-31',
+            textBn: 'তোমরা খাও ও পান করো, কিন্তু অপচয় করো না; নিশ্চয়ই আল্লাহ অপচয়কারীদের ভালোবাসেন না।',
+            textEn: 'Eat and drink, but be not excessive. Indeed, He likes not those who commit excess.',
+            refBn: '— সূরা আল-আরাফ ৭:৩১',
+            refEn: "— Surah Al-A'raf 7:31",
+          },
+          {
+            id: 'quote-furqan-67',
+            textBn: 'তারা যখন ব্যয় করে, তখন অপব্যয় করে না এবং কার্পণ্যও করে না; বরং উভয়ের মাঝে মধ্যপন্থা অবলম্বন করে।',
+            textEn: 'And those who, when they spend, do so not excessively or sparingly, but are ever, between that, justly moderate.',
+            refBn: '— সূরা আল-ফুরকান ২৫:৬৭',
+            refEn: '— Surah Al-Furqan 25:67',
+          },
+          {
+            id: 'quote-muslim-2059',
+            textBn: 'একজনের খাবার দুজনের জন্য যথেষ্ট হয় এবং দুজনের খাবার চারজনের জন্য যথেষ্ট হয়।',
+            textEn: 'The food of one person suffices for two, and the food of two persons suffices for four.',
+            refBn: '— সহিহ মুসলিম ২০৫৯',
+            refEn: '— Sahih Muslim 2059',
+          },
+        ];
+
+        const DEFAULT_CATEGORIES = [
+          {
+            id: 'cat-fish-meat',
+            nameBn: 'মাছ ও মাংস',
+            nameEn: 'Fish & Meat',
+            iconKey: 'fish-meat',
+            items: [
+              {
+                id: 'item-duck',
+                nameBn: 'হাঁস',
+                nameEn: 'Duck',
+                checked: false,
+                hasQuantity: false,
+                quantityAmount: '',
+                quantityUnit: '',
+                subItems: [
+                  { id: 'sub-duck-deshi', nameBn: 'দেশি হাঁস', nameEn: 'Deshi Duck', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '' },
+                  { id: 'sub-duck-patihash', nameBn: 'পাতিহাঁস', nameEn: 'Patihash', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '' },
+                  { id: 'sub-duck-muscovy', nameBn: 'চিনা হাঁস', nameEn: 'Muscovy Duck', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '' },
+                  { id: 'sub-duck-peking', nameBn: 'বেইজিং হাঁস', nameEn: 'Peking Duck', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '' },
+                ],
+              },
+              { id: 'item-rohu', nameBn: 'রুই মাছ', nameEn: 'Rohu Fish', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-hilsa', nameBn: 'ইলিশ মাছ', nameEn: 'Hilsa Fish', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              {
+                id: 'item-chicken',
+                nameBn: 'মুরগি',
+                nameEn: 'Chicken',
+                checked: false,
+                hasQuantity: false,
+                quantityAmount: '',
+                quantityUnit: '',
+                subItems: [
+                  { id: 'sub-chicken-deshi', nameBn: 'দেশি মুরগি', nameEn: 'Deshi Chicken', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '' },
+                  { id: 'sub-chicken-broiler', nameBn: 'ব্রয়লার মুরগি', nameEn: 'Broiler Chicken', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '' },
+                  { id: 'sub-chicken-sonali', nameBn: 'সোনালি মুরগি', nameEn: 'Sonali Chicken', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '' },
+                ],
+              },
+              { id: 'item-beef', nameBn: 'গরুর মাংস', nameEn: 'Beef', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-mutton', nameBn: 'খাসির মাংস', nameEn: 'Mutton', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+            ],
+          },
+          {
+            id: 'cat-groceries',
+            nameBn: 'গ্রোসারি',
+            nameEn: 'Groceries',
+            iconKey: 'groceries',
+            items: [
+              {
+                id: 'item-rice',
+                nameBn: 'চাল',
+                nameEn: 'Rice',
+                checked: false,
+                hasQuantity: false,
+                quantityAmount: '',
+                quantityUnit: '',
+                subItems: [
+                  { id: 'sub-rice-miniket', nameBn: 'মিনিকেট চাল', nameEn: 'Miniket Rice', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '' },
+                  { id: 'sub-rice-nazirshail', nameBn: 'নাজিরশাইল চাল', nameEn: 'Nazirshail Rice', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '' },
+                  { id: 'sub-rice-polao', nameBn: 'পোলাও চাল', nameEn: 'Polao Rice', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '' },
+                ],
+              },
+              { id: 'item-lentils', nameBn: 'মসুর ডাল', nameEn: 'Red Lentils', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-soybean-oil', nameBn: 'সয়াবিন তেল', nameEn: 'Soybean Oil', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-mustard-oil', nameBn: 'সরিষার তেল', nameEn: 'Mustard Oil', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-flour', nameBn: 'আটা / ময়দা', nameEn: 'Flour', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-eggs', nameBn: 'ডিম', nameEn: 'Eggs', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-sugar', nameBn: 'চিনি', nameEn: 'Sugar', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-salt', nameBn: 'লবণ', nameEn: 'Salt', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+            ],
+          },
+          {
+            id: 'cat-vegetables',
+            nameBn: 'শাকসবজি',
+            nameEn: 'Vegetables',
+            iconKey: 'vegetables',
+            items: [
+              { id: 'item-potato', nameBn: 'আলু', nameEn: 'Potato', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-onion', nameBn: 'পেঁয়াজ', nameEn: 'Onion', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-garlic', nameBn: 'রসুন', nameEn: 'Garlic', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-ginger', nameBn: 'আদা', nameEn: 'Ginger', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-tomato', nameBn: 'টমেটো', nameEn: 'Tomato', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-eggplant', nameBn: 'বেগুন', nameEn: 'Eggplant', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-chili', nameBn: 'কাঁচা মরিচ', nameEn: 'Green Chili', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              {
+                id: 'item-greens',
+                nameBn: 'শাক',
+                nameEn: 'Leafy Greens',
+                checked: false,
+                hasQuantity: false,
+                quantityAmount: '',
+                quantityUnit: '',
+                subItems: [
+                  { id: 'sub-greens-red', nameBn: 'লাল শাক', nameEn: 'Red Amaranth', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '' },
+                  { id: 'sub-greens-spinach', nameBn: 'পালং শাক', nameEn: 'Spinach', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '' },
+                  { id: 'sub-greens-malabar', nameBn: 'পুঁই শাক', nameEn: 'Malabar Spinach', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '' },
+                ],
+              },
+            ],
+          },
+          {
+            id: 'cat-fruits',
+            nameBn: 'ফলমূল',
+            nameEn: 'Fruits',
+            iconKey: 'fruits',
+            items: [
+              { id: 'item-banana', nameBn: 'কলা', nameEn: 'Banana', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-mango', nameBn: 'আম', nameEn: 'Mango', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-apple', nameBn: 'আপেল', nameEn: 'Apple', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-orange', nameBn: 'কমলা', nameEn: 'Orange', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-papaya', nameBn: 'পেঁপে', nameEn: 'Papaya', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-lemon', nameBn: 'লেবু', nameEn: 'Lemon', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+            ],
+          },
+          {
+            id: 'cat-spices',
+            nameBn: 'মসলা',
+            nameEn: 'Spices',
+            iconKey: 'spices',
+            items: [
+              { id: 'item-turmeric', nameBn: 'হলুদ গুঁড়া', nameEn: 'Turmeric Powder', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-chili-powder', nameBn: 'মরিচ গুঁড়া', nameEn: 'Chili Powder', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-cumin', nameBn: 'জিরা', nameEn: 'Cumin', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-coriander', nameBn: 'ধনিয়া গুঁড়া', nameEn: 'Coriander Powder', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-garam-masala', nameBn: 'গরম মসলা', nameEn: 'Garam Masala', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+              { id: 'item-bayleaf', nameBn: 'তেজপাতা', nameEn: 'Bay Leaf', checked: false, hasQuantity: false, quantityAmount: '', quantityUnit: '', subItems: [] },
+            ],
+          },
+        ];
+
+        const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        function formatNumber(num, lang) {
+          const str = String(num);
+          if (lang === 'en') return str;
+          return str.replace(/\d/g, (d) => BN_DIGITS[Number(d)] ?? d);
+        }
+
+        function getLocalizedName(nameBn, nameEn, lang) {
+          const bn = (nameBn || '').trim();
+          const en = (nameEn || '').trim();
+          if (lang === 'bn') return bn || en;
+          return en || bn;
+        }
+
+        const TRANSLATIONS = {
+          bn: {
+            appTitle: 'আমার বাজার',
+            resetButton: 'মুছুন',
+            categoriesHeading: 'বাজারের বিভাগসমূহ',
+            addCategoryButton: '+ ক্যাটাগরি যোগ করুন',
+            addItemButton: '+ পদ যোগ করুন',
+            addSubItemButton: '+ সাব-পদ যোগ করুন',
+            itemsWord: 'টি পদ',
+            selectedWord: 'নির্বাচিত',
+            varietiesWord: 'ধরন',
+            noItemsYet: 'এই ক্যাটাগরিতে এখনো কোনো পদ নেই।',
+            addFirstItemHint: 'নতুন পদ যোগ করতে নিচের বোতামে ট্যাপ করুন।',
+            compactSelectedLabel: (count) => `নির্বাচিত: ${formatNumber(count, 'bn')}টি`,
+            whatsappButton: 'WhatsApp',
+            smsButton: 'SMS',
+            previewListButton: 'লিস্ট দেখুন',
+            previewListTitle: 'নির্বাচিত বাজার তালিকা',
+            copyListButton: 'কপি করুন',
+            copiedNotice: 'কপি হয়েছে!',
+            closeButton: 'বন্ধ করুন',
+            cancelButton: 'বাতিল',
+            saveButton: 'সংরক্ষণ করুন',
+            addButton: 'যোগ করুন',
+            deleteButton: 'মুছুন',
+            confirmResetTitle: 'তালিকা রিসেট করবেন?',
+            confirmResetBody: 'এতে নির্বাচিত সকল টিক চিহ্ন এবং পরিমাণ মুছে যাবে যাতে আপনি নতুন বাজারের তালিকা শুরু করতে পারেন। আপনার যোগ করা ক্যাটাগরি ও পদগুলো সংরক্ষিত থাকবে।',
+            confirmResetAction: 'হ্যাঁ, রিসেট করুন',
+            addCategoryTitle: 'নতুন ক্যাটাগরি যোগ করুন',
+            addItemTitle: 'নতুন পদ যোগ করুন',
+            addSubItemTitle: (parentName) => `${parentName} - নতুন সাব-পদ`,
+            nameBnLabel: 'বাংলা নাম',
+            nameEnLabel: 'ইংরেজি নাম (ঐচ্ছিক)',
+            nameBnPlaceholder: 'যেমন: শুঁটকি মাছ / পানীয়',
+            nameEnPlaceholder: 'যেমন: Dried Fish / Beverages',
+            singleNameHint: 'শুধু একটি ভাষায় নাম লিখলেও চলবে — উভয় মোডে সেটিই দেখাবে।',
+            nameRequiredError: 'অনুগ্রহ করে অন্তত একটি নাম লিখুন।',
+            offlineModalMessage: 'ইন্টারনেট কানেকশন দিন / Please turn on your internet connection',
+            offlineModalOk: 'ঠিক আছে / OK',
+            selectAtLeastOne: 'পাঠানোর আগে অন্তত একটি পদ নির্বাচন করুন।',
+            installApp: 'অ্যাপ ইনস্টল',
+            installOnIOS: 'হোম স্ক্রিনে যোগ করুন',
+            iosInstallTitle: 'iPhone / iPad-এ ইনস্টল করুন',
+            iosInstallStep1: '১. Safari টুলবারের Share বোতামে ট্যাপ করুন।',
+            iosInstallStep2: '২. নিচে স্ক্রল করে Add to Home Screen-এ ট্যাপ করুন।',
+            offlineBadge: 'অফলাইন মোড',
+            noQtyButton: 'পরিমাণ নেই',
+            addQtyButton: 'পরিমাণ দিন',
+            amountPlaceholder: 'পরিমাণ (যেমন: ২.৫)',
+            amountInputLabel: 'পরিমাণ',
+            unitSelectorLabel: 'একক',
+            editButton: 'সম্পাদনা',
+            editCategoryTitle: 'ক্যাটাগরি পরিবর্তন করুন',
+            editItemTitle: 'পদের নাম পরিবর্তন করুন',
+            editSubItemTitle: 'সাব-পদের নাম পরিবর্তন করুন',
+            adminPinModalTitle: 'অ্যাডমিন পিন দিন',
+            adminPinPlaceholder: 'পিন লিখুন',
+            adminPinUnlock: 'আনলক করুন',
+            adminPinWrongError: 'ভুল পিন! আবার চেষ্টা করুন।',
+            adminModeLabel: 'অ্যাডমিন মোড',
+            exitAdminButton: 'বের হন',
+            changePinButton: 'পিন বদলান',
+            changePinModalTitle: 'অ্যাডমিন পিন পরিবর্তন',
+            newPinLabel: 'নতুন পিন',
+            newPinPlaceholder: 'নতুন পিন লিখুন (কমপক্ষে ৪ অক্ষর)',
+            pinMinLengthError: 'পিন কমপক্ষে ৪ অক্ষরের হতে হবে।',
+            pinUpdatedToast: 'নতুন অ্যাডমিন পিন সংরক্ষিত হয়েছে।',
+            noItemsInPreview: 'তালিকায় এখনো কোনো পদ নির্বাচন করা হয়নি।',
+            manageQuotesButton: 'আয়াত ও হাদিস ম্যানেজ করুন',
+            manageQuotesTitle: 'আয়াত ও হাদিস ম্যানেজ করুন',
+            addQuoteButton: 'নতুন আয়াত / হাদিস যোগ করুন',
+            editQuoteTitle: 'আয়াত / হাদিস সম্পাদনা',
+            addQuoteTitle: 'নতুন আয়াত / হাদিস যোগ করুন',
+            quoteTextBnLabel: 'বাংলা বাণী (আয়াত বা হাদিস)',
+            quoteTextEnLabel: 'ইংরেজি বাণী (ঐচ্ছিক)',
+            quoteRefBnLabel: 'বাংলা রেফারেন্স',
+            quoteRefEnLabel: 'ইংরেজি রেফারেন্স (ঐচ্ছিক)',
+            quoteTextBnPlaceholder: 'যেমন: হালাল উপার্জন ইবাদতের অংশ...',
+            quoteTextEnPlaceholder: 'e.g. Eat from what is lawful and good...',
+            quoteRefBnPlaceholder: 'যেমন: — সূরা আল-বাকারা ২:১৬৮',
+            quoteRefEnPlaceholder: 'e.g. — Surah Al-Baqarah 2:168',
+            quoteRequiredError: 'অনুগ্রহ করে অন্তত একটি ভাষায় বাণী লিখুন।',
+            noQuotesSaved: 'কোনো আয়াত বা হাদিস সংরক্ষিত নেই।',
+            infoButtonLabel: 'অ্যাপ তথ্য',
+            appOneLineDesc: 'পারিবারিক বাজারের সহজ ডিজিটাল তালিকা',
+            creditLabelDefault: 'ডেভেলপড বাই',
+            developerNameDefault: 'মো: মোস্তাফিজুর রহমান',
+            editAppInfoButton: 'অ্যাপের তথ্য এডিট করুন',
+            editAppInfoTitle: 'অ্যাপের তথ্য এডিট করুন',
+            appDescBnLabel: 'সংক্ষিপ্ত বিবরণ (বাংলা)',
+            appDescEnLabel: 'সংক্ষিপ্ত বিবরণ (ইংরেজি)',
+            creditLabelBnField: 'ক্রেডিট লেবেল (বাংলা - ১ম লাইন)',
+            creditLabelEnField: 'ক্রেডিট লেবেল (ইংরেজি - ১ম লাইন)',
+            developerNameBnField: 'ডেভেলপারের নাম (বাংলা - ২য় লাইন)',
+            developerNameEnField: 'ডেভেলপারের নাম (ইংরেজি - ২য় লাইন)',
+            appInfoRequiredError: 'অনুগ্রহ করে বিবরণ এবং ডেভেলপারের নাম লিখুন।',
+            appInfoUpdatedToast: 'অ্যাপের তথ্য সংরক্ষিত হয়েছে।',
+          },
+          en: {
+            appTitle: 'My Shopping',
+            resetButton: 'Reset',
+            categoriesHeading: 'Market Categories',
+            addCategoryButton: '+ Add Category',
+            addItemButton: '+ Add Item',
+            addSubItemButton: '+ Add Sub-item',
+            itemsWord: 'items',
+            selectedWord: 'selected',
+            varietiesWord: 'varieties',
+            noItemsYet: 'No items in this category yet.',
+            addFirstItemHint: 'Tap the button below to add your first item.',
+            compactSelectedLabel: (count) => `Selected: ${count}`,
+            whatsappButton: 'WhatsApp',
+            smsButton: 'SMS',
+            previewListButton: 'Preview',
+            previewListTitle: 'Market List Preview',
+            copyListButton: 'Copy Text',
+            copiedNotice: 'Copied!',
+            closeButton: 'Close',
+            cancelButton: 'Cancel',
+            saveButton: 'Save',
+            addButton: 'Add',
+            deleteButton: 'Delete',
+            confirmResetTitle: 'Reset market list?',
+            confirmResetBody: 'This will uncheck all selected items and clear their quantities so you can start a fresh market list. Your custom categories and items will remain saved.',
+            confirmResetAction: 'Yes, Reset',
+            addCategoryTitle: 'Add New Category',
+            addItemTitle: 'Add New Item',
+            addSubItemTitle: (parentName) => `${parentName} — New Sub-item`,
+            nameBnLabel: 'Bengali Name (Optional)',
+            nameEnLabel: 'English Name',
+            nameBnPlaceholder: 'e.g. পানীয় / শুঁটকি',
+            nameEnPlaceholder: 'e.g. Beverages / Dried Fish',
+            singleNameHint: 'Entering a single name is fine — it will display across both languages.',
+            nameRequiredError: 'Please enter at least one name.',
+            offlineModalMessage: 'ইন্টারনেট কানেকশন দিন / Please turn on your internet connection',
+            offlineModalOk: 'OK / ঠিক আছে',
+            selectAtLeastOne: 'Please select at least one item before sharing.',
+            installApp: 'Install App',
+            installOnIOS: 'Install App',
+            iosInstallTitle: 'Install on iPhone / iPad',
+            iosInstallStep1: '1. Tap the Share button in the Safari toolbar.',
+            iosInstallStep2: '2. Scroll down and tap Add to Home Screen.',
+            offlineBadge: 'Offline Mode',
+            noQtyButton: 'No Qty',
+            addQtyButton: 'Add Qty',
+            amountPlaceholder: 'Amount (e.g. 2.5)',
+            amountInputLabel: 'Amount',
+            unitSelectorLabel: 'Unit',
+            editButton: 'Rename',
+            editCategoryTitle: 'Rename Category',
+            editItemTitle: 'Rename Item',
+            editSubItemTitle: 'Rename Sub-item',
+            adminPinModalTitle: 'Enter Admin PIN',
+            adminPinPlaceholder: 'Enter PIN',
+            adminPinUnlock: 'Unlock',
+            adminPinWrongError: 'Incorrect PIN. Please try again.',
+            adminModeLabel: 'Admin Mode',
+            exitAdminButton: 'Exit Admin',
+            changePinButton: 'Change PIN',
+            changePinModalTitle: 'Change Admin PIN',
+            newPinLabel: 'New PIN',
+            newPinPlaceholder: 'Enter new PIN (min 4 characters)',
+            pinMinLengthError: 'PIN must be at least 4 characters.',
+            pinUpdatedToast: 'Admin PIN updated successfully.',
+            noItemsInPreview: 'No items selected in your list yet.',
+            manageQuotesButton: 'Manage Verses & Hadiths',
+            manageQuotesTitle: 'Manage Verses & Hadiths',
+            addQuoteButton: 'Add Verse / Hadith',
+            editQuoteTitle: 'Edit Verse / Hadith',
+            addQuoteTitle: 'Add New Verse / Hadith',
+            quoteTextBnLabel: 'Bengali Text (Optional)',
+            quoteTextEnLabel: 'English Text',
+            quoteRefBnLabel: 'Bengali Reference (Optional)',
+            quoteRefEnLabel: 'English Reference',
+            quoteTextBnPlaceholder: 'যেমন: তোমরা হালাল ও পবিত্র বস্তু আহার করো...',
+            quoteTextEnPlaceholder: 'e.g. Eat from whatever is lawful and good...',
+            quoteRefBnPlaceholder: 'যেমন: — সূরা আল-বাকারা ২:১৬৮',
+            quoteRefEnPlaceholder: 'e.g. — Sahih Bukhari',
+            quoteRequiredError: 'Please enter the verse or hadith text in at least one language.',
+            noQuotesSaved: 'No verses or hadiths saved yet.',
+            infoButtonLabel: 'App Info',
+            appOneLineDesc: 'Simple digital checklist for family grocery shopping',
+            creditLabelDefault: 'Developed by',
+            developerNameDefault: 'Md. Mostafizur Rahman',
+            editAppInfoButton: 'Edit App Info',
+            editAppInfoTitle: 'Edit App Info',
+            appDescBnLabel: 'Short Description (Bengali)',
+            appDescEnLabel: 'Short Description (English)',
+            creditLabelBnField: 'Credit Label (Bengali - Line 1)',
+            creditLabelEnField: 'Credit Label (English - Line 1)',
+            developerNameBnField: 'Developer Name (Bengali - Line 2)',
+            developerNameEnField: 'Developer Name (English - Line 2)',
+            appInfoRequiredError: 'Please enter the description and developer name.',
+            appInfoUpdatedToast: 'App info updated successfully.',
+          },
+        };
+
+        const DEFAULT_APP_INFO = {
+          descBn: TRANSLATIONS.bn.appOneLineDesc,
+          descEn: TRANSLATIONS.en.appOneLineDesc,
+          creditLabelBn: TRANSLATIONS.bn.creditLabelDefault,
+          creditLabelEn: TRANSLATIONS.en.creditLabelDefault,
+          developerNameBn: TRANSLATIONS.bn.developerNameDefault,
+          developerNameEn: TRANSLATIONS.en.developerNameDefault,
+        };
+
+        // =====================================================================
+        // 3. Persistence Helpers & List Formatting
+        // =====================================================================
+        function escapeHtml(str) {
+          return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function createId(prefix) {
+          if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+            return `${prefix}-${crypto.randomUUID()}`;
+          }
+          return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        }
+
+        function normalizeEntry(entry) {
+          if (typeof entry.hasQuantity === 'boolean') return entry;
+          const legacyQty = entry.quantity;
+          if (!legacyQty) {
+            return { ...entry, hasQuantity: false, quantityAmount: '', quantityUnit: '' };
+          }
+          if (legacyQty === 'custom') {
+            return {
+              ...entry,
+              hasQuantity: true,
+              quantityAmount: entry.customQuantity ?? '',
+              quantityUnit: '',
+            };
+          }
+          const legacyMap = {
+            '100g': { amount: '100', unit: 'g' },
+            '250g': { amount: '250', unit: 'g' },
+            '500g': { amount: '500', unit: 'g' },
+            '1kg': { amount: '1', unit: 'kg' },
+            '2kg': { amount: '2', unit: 'kg' },
+            '5kg': { amount: '5', unit: 'kg' },
+            '1pc': { amount: '1', unit: 'pc' },
+            '2pcs': { amount: '2', unit: 'pc' },
+            '5pcs': { amount: '5', unit: 'pc' },
+            '1dozen': { amount: '1', unit: 'dozen' },
+            '1liter': { amount: '1', unit: 'L' },
+            '2liters': { amount: '2', unit: 'L' },
+          };
+          const mapped = legacyMap[legacyQty];
+          return {
+            ...entry,
+            hasQuantity: true,
+            quantityAmount: mapped ? mapped.amount : '',
+            quantityUnit: mapped ? mapped.unit : '',
+          };
+        }
+
+        function loadInitialCategories() {
+          try {
+            const raw = localStorage.getItem(STORAGE_CATEGORIES_KEY);
+            if (!raw) return structuredClone(DEFAULT_CATEGORIES);
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed.map((cat) => ({
+                ...cat,
+                items: Array.isArray(cat.items)
+                  ? cat.items.map((item) => ({
+                      ...normalizeEntry(item),
+                      subItems: Array.isArray(item.subItems)
+                        ? item.subItems.map((sub) => normalizeEntry(sub))
+                        : [],
+                    }))
+                  : [],
+              }));
+            }
+          } catch {}
+          return structuredClone(DEFAULT_CATEGORIES);
+        }
+
+        function loadInitialLanguage() {
+          try {
+            const raw = localStorage.getItem(STORAGE_LANGUAGE_KEY);
+            if (raw === 'bn' || raw === 'en') return raw;
+          } catch {}
+          return 'bn';
+        }
+
+        function loadInitialAdminPin() {
+          try {
+            const raw = localStorage.getItem(STORAGE_ADMIN_PIN_KEY);
+            if (raw && raw.trim().length >= 4) return raw.trim();
+          } catch {}
+          return DEFAULT_ADMIN_PIN;
+        }
+
+        function loadInitialQuotes() {
+          try {
+            const raw = localStorage.getItem(STORAGE_QUOTES_KEY);
+            if (!raw) return structuredClone(DEFAULT_QUOTES);
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          } catch {}
+          return structuredClone(DEFAULT_QUOTES);
+        }
+
+        function splitLegacyCredit(legacyCredit, defaultLabel, defaultName) {
+          if (typeof legacyCredit !== 'string' || !legacyCredit.trim()) {
+            return { label: defaultLabel, name: defaultName };
+          }
+          const idx = legacyCredit.indexOf(':');
+          if (idx !== -1) {
+            return {
+              label: legacyCredit.slice(0, idx).trim() || defaultLabel,
+              name: legacyCredit.slice(idx + 1).trim() || defaultName,
+            };
+          }
+          return { label: defaultLabel, name: legacyCredit.trim() };
+        }
+
+        function loadInitialAppInfo() {
+          try {
+            const raw = localStorage.getItem(STORAGE_APP_INFO_KEY);
+            if (!raw) return { ...DEFAULT_APP_INFO };
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              const legacyBn = splitLegacyCredit(
+                parsed.creditBn,
+                DEFAULT_APP_INFO.creditLabelBn,
+                DEFAULT_APP_INFO.developerNameBn
+              );
+              const legacyEn = splitLegacyCredit(
+                parsed.creditEn,
+                DEFAULT_APP_INFO.creditLabelEn,
+                DEFAULT_APP_INFO.developerNameEn
+              );
+              return {
+                descBn:
+                  typeof parsed.descBn === 'string' && parsed.descBn.trim()
+                    ? parsed.descBn
+                    : DEFAULT_APP_INFO.descBn,
+                descEn:
+                  typeof parsed.descEn === 'string' && parsed.descEn.trim()
+                    ? parsed.descEn
+                    : DEFAULT_APP_INFO.descEn,
+                creditLabelBn:
+                  typeof parsed.creditLabelBn === 'string' ? parsed.creditLabelBn : legacyBn.label,
+                creditLabelEn:
+                  typeof parsed.creditLabelEn === 'string' ? parsed.creditLabelEn : legacyEn.label,
+                developerNameBn:
+                  typeof parsed.developerNameBn === 'string' && parsed.developerNameBn.trim()
+                    ? parsed.developerNameBn
+                    : legacyBn.name,
+                developerNameEn:
+                  typeof parsed.developerNameEn === 'string' && parsed.developerNameEn.trim()
+                    ? parsed.developerNameEn
+                    : legacyEn.name,
+              };
+            }
+          } catch {}
+          return { ...DEFAULT_APP_INFO };
+        }
+
+        function saveCategories() {
+          try {
+            localStorage.setItem(STORAGE_CATEGORIES_KEY, JSON.stringify(state.categories));
+          } catch {}
+        }
+
+        function saveQuotes() {
+          try {
+            localStorage.setItem(STORAGE_QUOTES_KEY, JSON.stringify(state.quotes));
+          } catch {}
+        }
+
+        function saveLanguage() {
+          try {
+            localStorage.setItem(STORAGE_LANGUAGE_KEY, state.language);
+          } catch {}
+        }
+
+        function saveAdminPin() {
+          try {
+            localStorage.setItem(STORAGE_ADMIN_PIN_KEY, state.adminPin);
+          } catch {}
+        }
+
+        function saveAppInfo() {
+          try {
+            localStorage.setItem(STORAGE_APP_INFO_KEY, JSON.stringify(state.appInfo));
+          } catch {}
+        }
+
+        const BN_MONTHS = [
+          'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+          'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর',
+        ];
+        const BN_WEEKDAYS = [
+          'রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার',
+        ];
+        const EN_MONTHS = [
+          'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+        ];
+        const EN_WEEKDAYS = [
+          'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
+        ];
+
+        function formatCurrentDateLine(lang, date = new Date()) {
+          const day = date.getDate();
+          const month = date.getMonth();
+          const year = date.getFullYear();
+          const weekday = date.getDay();
+          if (lang === 'bn') {
+            return `তারিখ: ${formatNumber(day, 'bn')} ${BN_MONTHS[month]} ${formatNumber(year, 'bn')}, ${BN_WEEKDAYS[weekday]}`;
+          }
+          return `Date: ${day} ${EN_MONTHS[month]} ${year}, ${EN_WEEKDAYS[weekday]}`;
+        }
+
+        function getQuantityLabel(hasQuantity, amount, unit, lang) {
+          if (!hasQuantity) return '';
+          const trimmedAmount = (amount || '').trim();
+          const unitObj = unit ? QUANTITY_UNITS.find((u) => u.id === unit) : null;
+          const unitLabel = unitObj ? (lang === 'bn' ? unitObj.labelBn : unitObj.labelEn) : '';
+          if (!trimmedAmount && !unitLabel) return '';
+          return [trimmedAmount, unitLabel].filter(Boolean).join(' ');
+        }
+
+        function countCategoryChecked(category) {
+          let count = 0;
+          for (const item of category.items) {
+            if (item.subItems.length > 0) {
+              for (const sub of item.subItems) {
+                if (sub.checked) count += 1;
+              }
+            } else if (item.checked) {
+              count += 1;
+            }
+          }
+          return count;
+        }
+
+        function countTotalChecked(categories) {
+          return categories.reduce((sum, cat) => sum + countCategoryChecked(cat), 0);
+        }
+
+        function compileShoppingListText(categories, lang) {
+          const lines = [];
+          for (const cat of categories) {
+            for (const item of cat.items) {
+              if (item.subItems.length > 0) {
+                for (const sub of item.subItems) {
+                  if (!sub.checked) continue;
+                  const subName = getLocalizedName(sub.nameBn, sub.nameEn, lang);
+                  const qtyLabel = getQuantityLabel(
+                    sub.hasQuantity,
+                    sub.quantityAmount,
+                    sub.quantityUnit,
+                    lang
+                  );
+                  lines.push({ label: subName, quantityLabel: qtyLabel });
+                }
+              } else if (item.checked) {
+                const itemName = getLocalizedName(item.nameBn, item.nameEn, lang);
+                const qtyLabel = getQuantityLabel(
+                  item.hasQuantity,
+                  item.quantityAmount,
+                  item.quantityUnit,
+                  lang
+                );
+                lines.push({ label: itemName, quantityLabel: qtyLabel });
+              }
+            }
+          }
+          if (lines.length === 0) return '';
+          const dateLine = formatCurrentDateLine(lang);
+          const itemLines = lines.map((line, index) =>
+            line.quantityLabel
+              ? `${index + 1}. ${line.label} - ${line.quantityLabel}`
+              : `${index + 1}. ${line.label}`
+          );
+          return `${dateLine}\n\n${itemLines.join('\n')}`;
+        }
+
+        // =====================================================================
+        // 4. Inline SVG Icons & App Logo
+        // =====================================================================
+        function iconSvg(name, className = 'w-4 h-4') {
+          const base = `xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${className}" aria-hidden="true"`;
+          switch (name) {
+            case 'fish-meat':
+              return `<svg ${base}><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/><path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4"/><path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98"/></svg>`;
+            case 'groceries':
+              return `<svg ${base}><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg>`;
+            case 'vegetables':
+              return `<svg ${base}><path d="M2.27 21.7s9.87-3.5 12.73-6.36a4.5 4.5 0 0 0-6.36-6.37C5.77 11.84 2.27 21.7 2.27 21.7zM8.64 14l-2.05-2.04M15.34 15l-2.46-2.46"/><path d="M22 9s-1.33-2-3.5-2C16.86 7 15 9 15 9s1.33 2 3.5 2S22 9 22 9z"/><path d="M15 2s-2 1.33-2 3.5S15 9 15 9s2-1.84 2-3.5C17 3.33 15 2 15 2z"/></svg>`;
+            case 'fruits':
+              return `<svg ${base}><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></svg>`;
+            case 'spices':
+              return `<svg ${base}><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>`;
+            case 'custom':
+              return `<svg ${base}><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/></svg>`;
+            case 'chevron-down':
+              return `<svg ${base}><path d="m6 9 6 6 6-6"/></svg>`;
+            case 'check':
+              return `<svg ${base} stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>`;
+            case 'pencil':
+              return `<svg ${base}><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>`;
+            case 'trash':
+              return `<svg ${base}><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>`;
+            case 'plus':
+              return `<svg ${base}><path d="M5 12h14"/><path d="M12 5v14"/></svg>`;
+            case 'folder-plus':
+              return `<svg ${base}><path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>`;
+            case 'reset':
+              return `<svg ${base}><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`;
+            case 'info':
+              return `<svg ${base}><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`;
+            case 'book-open':
+              return `<svg ${base}><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>`;
+            case 'key-round':
+              return `<svg ${base}><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>`;
+            case 'log-out':
+              return `<svg ${base}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>`;
+            case 'shield-check':
+              return `<svg ${base}><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>`;
+            case 'wifi-off':
+              return `<svg ${base}><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg>`;
+            case 'download':
+              return `<svg ${base}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>`;
+            case 'share':
+              return `<svg ${base}><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg>`;
+            case 'eye':
+              return `<svg ${base}><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>`;
+            case 'message-circle':
+              return `<svg ${base}><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>`;
+            case 'message-square':
+              return `<svg ${base}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M13 8H7"/><path d="M17 12H7"/></svg>`;
+            case 'copy':
+              return `<svg ${base}><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`;
+            case 'lock':
+              return `<svg ${base}><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+            case 'x':
+              return `<svg ${base}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+            default:
+              return '';
+          }
+        }
+
+        function appLogoHtml(className = 'w-11 h-11', gradientId = 'amarBazarLogoBg') {
+          return `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" class="${className}" aria-hidden="true">
+              <defs>
+                <linearGradient id="${gradientId}" x1="64" y1="48" x2="448" y2="464" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#16A34A"/>
+                  <stop offset="55%" stop-color="#15803D"/>
+                  <stop offset="100%" stop-color="#14532D"/>
+                </linearGradient>
+              </defs>
+              <circle cx="256" cy="256" r="248" fill="url(#${gradientId})"/>
+              <circle cx="256" cy="256" r="230" stroke="#BBF7D0" stroke-opacity="0.35" stroke-width="6"/>
+              <path d="M188 182L224 120M324 182L288 120" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M142 182H370L350 288C347 304 333 316 317 316H195C179 316 165 304 162 288L142 182Z" fill="#FFFFFF" fill-opacity="0.14" stroke="#FFFFFF" stroke-width="24" stroke-linejoin="round"/>
+              <path d="M218 228V274M256 228V274M294 228V274" stroke="#BBF7D0" stroke-width="20" stroke-linecap="round"/>
+              <rect x="96" y="340" width="320" height="74" rx="37" fill="#FFFFFF"/>
+              <text x="256" y="390" text-anchor="middle" fill="#14532D" font-family="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" font-weight="700" font-size="41">আমার বাজার</text>
+            </svg>
+          `;
+        }
+
+        // =====================================================================
+        // 5. Application State
+        // =====================================================================
+        const initialQuotes = loadInitialQuotes();
+        const isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+        const isIOSDevice = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+
+        const state = {
+          categories: loadInitialCategories(),
+          language: loadInitialLanguage(),
+          adminPin: loadInitialAdminPin(),
+          quotes: initialQuotes,
+          appInfo: loadInitialAppInfo(),
+          activeQuoteId:
+            initialQuotes.length > 0
+              ? initialQuotes[Math.floor(Math.random() * initialQuotes.length)].id
+              : '',
+          isAdminMode: false,
+          isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
+          deferredPrompt: null,
+          isInstalled: isStandalone,
+          isIOS: isIOSDevice,
+          expandedCategoryIds: {},
+          expandedItemIds: {},
+          logoTaps: [],
+          activeModal: null, // 'entry' | 'reset' | 'offline' | 'preview' | 'admin-pin' | 'change-pin' | 'quotes' | 'edit-info' | 'info' | 'ios-guide'
+          entryTarget: null,
+          quoteFormOpen: false,
+          editingQuoteId: null,
+          modalError: '',
+          copiedPreview: false,
+          toastMessage: null,
+          toastTimer: null,
+        };
+
+        function showToast(msg) {
+          state.toastMessage = msg;
+          if (state.toastTimer) clearTimeout(state.toastTimer);
+          state.toastTimer = setTimeout(() => {
+            if (state.toastMessage === msg) {
+              state.toastMessage = null;
+              renderToastOnly();
+            }
+          }, 2800);
+          renderToastOnly();
+        }
+
+        function syncDocumentMeta() {
+          const t = TRANSLATIONS[state.language];
+          document.documentElement.lang = state.language;
+          document.title = t.appTitle;
+        }
+
+        function findEntry(catId, itemId, subId) {
+          const cat = state.categories.find((c) => c.id === catId);
+          if (!cat) return { cat: null, item: null, sub: null };
+          const item = itemId ? cat.items.find((i) => i.id === itemId) : null;
+          const sub = subId && item ? item.subItems.find((s) => s.id === subId) : null;
+          return { cat, item, sub };
+        }
+
+        function getCurrentQuote() {
+          if (!state.quotes || state.quotes.length === 0) return null;
+          return state.quotes.find((q) => q.id === state.activeQuoteId) || state.quotes[0];
+        }
+
+        // =====================================================================
+        // 6. Lightweight In-Place Updates (so typing never loses input focus!)
+        // =====================================================================
+        function syncCountersAndRowState(catId, itemId, subId) {
+          const t = TRANSLATIONS[state.language];
+          const total = countTotalChecked(state.categories);
+
+          // Update bottom bar counter
+          const bottomCounterEl = document.getElementById('bottom-selected-counter');
+          if (bottomCounterEl) {
+            bottomCounterEl.textContent = t.compactSelectedLabel(total);
+            bottomCounterEl.className = `text-xs sm:text-sm font-bold tabular-nums whitespace-nowrap ${
+              total > 0 ? 'text-emerald-800' : 'text-slate-600'
+            }`;
+          }
+
+          // Update Reset button color
+          const resetBtnEl = document.getElementById('header-reset-btn');
+          if (resetBtnEl) {
+            resetBtnEl.className = `inline-flex items-center gap-1 sm:gap-1.5 min-h-[36px] sm:min-h-[44px] px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl border text-[11px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              total > 0
+                ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+            }`;
+          }
+
+          // Update Category selected badge
+          const { cat, item, sub } = findEntry(catId, itemId, subId);
+          if (cat) {
+            const catCount = countCategoryChecked(cat);
+            const catBadge = document.querySelector(`[data-cat-selected="${cat.id}"]`);
+            if (catBadge) {
+              if (catCount > 0) {
+                catBadge.innerHTML = `<span aria-hidden="true">·</span><span class="font-semibold text-emerald-700">${formatNumber(catCount, state.language)} ${t.selectedWord}</span>`;
+              } else {
+                catBadge.innerHTML = '';
+              }
+            }
+          }
+
+          // Update Parent item selected badge if sub-item changed
+          if (sub && item) {
+            const subCount = item.subItems.filter((s) => s.checked).length;
+            const parentBadge = document.querySelector(`[data-item-selected="${item.id}"]`);
+            if (parentBadge) {
+              if (subCount > 0) {
+                parentBadge.innerHTML = `<span aria-hidden="true">·</span><span class="font-semibold text-emerald-700">${formatNumber(subCount, state.language)} ${t.selectedWord}</span>`;
+              } else {
+                parentBadge.innerHTML = '';
+              }
+            }
+          }
+
+          // Update Checkbox row visuals if auto-checked by typing
+          const target = sub || item;
+          const rowKey = sub ? `sub:${catId}:${itemId}:${subId}` : `item:${catId}:${itemId}`;
+          const rowEl = document.querySelector(`[data-entry-row="${rowKey}"]`);
+          if (rowEl && target) {
+            const checkBtn = rowEl.querySelector('[data-toggle-check]');
+            if (checkBtn) {
+              checkBtn.setAttribute('aria-checked', String(!!target.checked));
+              const box = checkBtn.querySelector('[data-check-box]');
+              const label = checkBtn.querySelector('[data-check-label]');
+              if (box) {
+                box.className = `w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
+                  target.checked
+                    ? 'bg-emerald-700 border-emerald-700 text-white'
+                    : 'bg-white border-slate-300 text-transparent'
+                }`;
+              }
+              if (label) {
+                if (sub) {
+                  label.className = `text-[15px] font-medium leading-snug break-words ${
+                    target.checked ? 'text-emerald-950 font-semibold' : 'text-slate-800'
+                  }`;
+                } else {
+                  label.className = `text-base font-medium leading-snug break-words ${
+                    target.checked ? 'text-emerald-950 font-semibold' : 'text-slate-900'
+                  }`;
+                }
+              }
+            }
+          }
+        }
+
+        function renderToastOnly() {
+          const toastHost = document.getElementById('toast-container');
+          if (!toastHost) return;
+          if (!state.toastMessage) {
+            toastHost.innerHTML = '';
+            return;
+          }
+          toastHost.innerHTML = `
+            <div role="status" aria-live="polite" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg whitespace-nowrap">
+              ${escapeHtml(state.toastMessage)}
+            </div>
+          `;
+        }
+
+        // =====================================================================
+        // 7. Render Functions
+        // =====================================================================
+        function renderQuoteBannerHtml() {
+          const quote = getCurrentQuote();
+          if (!quote) return '';
+          const text = getLocalizedName(quote.textBn, quote.textEn, state.language);
+          if (!text) return '';
+          const reference = getLocalizedName(quote.refBn, quote.refEn, state.language);
+
+          return `
+            <div class="bg-[#14532D] text-white border-b border-emerald-950/30">
+              <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2 sm:py-2.5 text-center">
+                <p class="text-xs sm:text-sm font-medium leading-relaxed text-emerald-50 text-pretty max-w-3xl mx-auto">
+                  ${escapeHtml(text)}
+                </p>
+                ${
+                  reference
+                    ? `<p class="text-[11px] sm:text-xs text-emerald-200/90 mt-1 font-normal">${escapeHtml(reference)}</p>`
+                    : ''
+                }
+              </div>
+            </div>
+          `;
+        }
+
+        function renderHeaderHtml(totalSelected) {
+          const t = TRANSLATIONS[state.language];
+          return `
+            <header class="bg-white border-b border-slate-200/90">
+              <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-2.5">
+                <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+                  <button
+                    type="button"
+                    data-action="logo-tap"
+                    aria-label="${escapeHtml(t.appTitle)}"
+                    class="rounded-full shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-600 active:scale-95 transition-transform"
+                  >
+                    ${appLogoHtml('w-9 h-9 sm:w-11 sm:h-11', 'amarBazarHeaderLogoBg')}
+                  </button>
+                  <div class="min-w-0">
+                    <h1 class="text-[15px] sm:text-xl font-bold text-slate-900 leading-tight whitespace-nowrap truncate">
+                      ${escapeHtml(t.appTitle)}
+                    </h1>
+                    ${
+                      !state.isOnline
+                        ? `<p class="text-[11px] sm:text-xs text-amber-700 font-medium flex items-center gap-1 mt-0.5">${iconSvg('wifi-off', 'w-3 h-3 shrink-0')}<span>${escapeHtml(t.offlineBadge)}</span></p>`
+                        : ''
+                    }
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                  ${
+                    !state.isInstalled && state.deferredPrompt
+                      ? `<button type="button" data-action="install-pwa" class="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer">${iconSvg('download', 'w-4 h-4')}<span>${escapeHtml(t.installApp)}</span></button>`
+                      : ''
+                  }
+                  ${
+                    !state.isInstalled && !state.deferredPrompt && state.isIOS
+                      ? `<button type="button" data-action="open-ios-guide" title="${escapeHtml(t.installOnIOS)}" aria-label="${escapeHtml(t.installOnIOS)}" class="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-[44px] px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer">${iconSvg('download', 'w-3.5 h-3.5 sm:w-4 sm:h-4')}<span class="hidden sm:inline">${escapeHtml(t.installOnIOS)}</span></button>`
+                      : ''
+                  }
+
+                  <div class="inline-flex items-center p-0.5 sm:p-1 rounded-xl bg-slate-100 border border-slate-200/80" role="group" aria-label="Language">
+                    <button
+                      type="button"
+                      data-action="set-lang"
+                      data-lang="bn"
+                      class="min-h-[32px] sm:min-h-[36px] px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        state.language === 'bn'
+                          ? 'bg-emerald-700 text-white shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }"
+                    >
+                      বাংলা
+                    </button>
+                    <button
+                      type="button"
+                      data-action="set-lang"
+                      data-lang="en"
+                      class="min-h-[32px] sm:min-h-[36px] px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        state.language === 'en'
+                          ? 'bg-emerald-700 text-white shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }"
+                    >
+                      English
+                    </button>
+                  </div>
+
+                  <button
+                    id="header-reset-btn"
+                    type="button"
+                    data-action="open-reset"
+                    aria-label="${escapeHtml(t.resetButton)}"
+                    class="inline-flex items-center gap-1 sm:gap-1.5 min-h-[36px] sm:min-h-[44px] px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl border text-[11px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      totalSelected > 0
+                        ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    }"
+                  >
+                    ${iconSvg('reset', 'w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0')}
+                    <span>${escapeHtml(t.resetButton)}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-action="open-info"
+                    aria-label="${escapeHtml(t.infoButtonLabel)}"
+                    title="${escapeHtml(t.infoButtonLabel)}"
+                    class="w-9 h-9 sm:w-11 sm:h-11 rounded-full border border-slate-200 bg-white text-slate-600 hover:text-emerald-700 hover:border-emerald-200 hover:bg-emerald-50 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                  >
+                    ${iconSvg('info', 'w-4 h-4 sm:w-[18px] sm:h-[18px]')}
+                  </button>
+                </div>
+              </div>
+
+              ${
+                state.isAdminMode
+                  ? `
+                  <div class="bg-amber-50 border-t border-amber-200">
+                    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+                      <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-900">
+                        ${iconSvg('shield-check', 'w-4 h-4 text-amber-700 shrink-0')}
+                        <span>${escapeHtml(t.adminModeLabel)}</span>
+                      </div>
+
+                      <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" data-action="open-edit-info" class="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-semibold text-amber-900 hover:bg-amber-100 transition-colors cursor-pointer whitespace-nowrap">
+                          ${iconSvg('info', 'w-3.5 h-3.5 shrink-0')}
+                          <span>${escapeHtml(t.editAppInfoButton)}</span>
+                        </button>
+                        <button type="button" data-action="open-manage-quotes" class="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-semibold text-amber-900 hover:bg-amber-100 transition-colors cursor-pointer whitespace-nowrap">
+                          ${iconSvg('book-open', 'w-3.5 h-3.5 shrink-0')}
+                          <span>${escapeHtml(t.manageQuotesButton)}</span>
+                        </button>
+                        <button type="button" data-action="open-change-pin" class="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-semibold text-amber-900 hover:bg-amber-100 transition-colors cursor-pointer whitespace-nowrap">
+                          ${iconSvg('key-round', 'w-3.5 h-3.5 shrink-0')}
+                          <span>${escapeHtml(t.changePinButton)}</span>
+                        </button>
+                        <button type="button" data-action="exit-admin" class="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg bg-amber-800 text-white text-xs font-semibold hover:bg-amber-900 transition-colors cursor-pointer whitespace-nowrap">
+                          ${iconSvg('log-out', 'w-3.5 h-3.5 shrink-0')}
+                          <span>${escapeHtml(t.exitAdminButton)}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                `
+                  : ''
+              }
+            </header>
+          `;
+        }
+
+        function renderQuantityToggleHtml({ hasQuantity, itemName, catId, itemId, subId }) {
+          const t = TRANSLATIONS[state.language];
+          const targetAttrs = subId
+            ? `data-cat-id="${escapeHtml(catId)}" data-item-id="${escapeHtml(itemId)}" data-sub-id="${escapeHtml(subId)}"`
+            : `data-cat-id="${escapeHtml(catId)}" data-item-id="${escapeHtml(itemId)}"`;
+
+          return `
+            <div role="group" aria-label="${escapeHtml(itemName)} quantity option" class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200/80 shrink-0">
+              <button
+                type="button"
+                data-action="set-has-qty"
+                data-has-qty="false"
+                ${targetAttrs}
+                aria-pressed="${!hasQuantity}"
+                class="min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  !hasQuantity ? 'bg-white text-slate-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                }"
+              >
+                ${escapeHtml(t.noQtyButton)}
+              </button>
+              <button
+                type="button"
+                data-action="set-has-qty"
+                data-has-qty="true"
+                ${targetAttrs}
+                aria-pressed="${hasQuantity}"
+                class="min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  hasQuantity ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:text-emerald-800'
+                }"
+              >
+                ${escapeHtml(t.addQtyButton)}
+              </button>
+            </div>
+          `;
+        }
+
+        function renderQuantityPanelHtml({ amount, unit, itemName, catId, itemId, subId }) {
+          const t = TRANSLATIONS[state.language];
+          const targetAttrs = subId
+            ? `data-cat-id="${escapeHtml(catId)}" data-item-id="${escapeHtml(itemId)}" data-sub-id="${escapeHtml(subId)}"`
+            : `data-cat-id="${escapeHtml(catId)}" data-item-id="${escapeHtml(itemId)}"`;
+
+          return `
+            <div class="mt-2 p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/80 space-y-2.5">
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  data-amount-input="true"
+                  ${targetAttrs}
+                  value="${escapeHtml(amount || '')}"
+                  placeholder="${escapeHtml(t.amountPlaceholder)}"
+                  aria-label="${escapeHtml(itemName)} ${escapeHtml(t.amountInputLabel)}"
+                  class="w-full sm:w-44 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600 focus:border-emerald-600"
+                />
+                <div role="radiogroup" aria-label="${escapeHtml(itemName)} ${escapeHtml(t.unitSelectorLabel)}" class="flex flex-wrap items-center gap-1.5">
+                  ${QUANTITY_UNITS.map((u) => {
+                    const isSelected = unit === u.id;
+                    const label = state.language === 'bn' ? u.labelBn : u.labelEn;
+                    return `
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked="${isSelected}"
+                        data-action="select-unit"
+                        data-unit="${escapeHtml(u.id)}"
+                        ${targetAttrs}
+                        class="inline-flex items-center gap-1 min-h-[40px] px-3 py-1.5 rounded-full border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                          isSelected
+                            ? 'bg-emerald-700 border-emerald-700 text-white shadow-xs'
+                            : 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400 hover:text-emerald-800'
+                        }"
+                      >
+                        ${isSelected ? iconSvg('check', 'w-3.5 h-3.5 shrink-0') : ''}
+                        <span>${escapeHtml(label)}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderCategoriesHtml() {
+          const t = TRANSLATIONS[state.language];
+
+          return `
+            <section aria-label="${escapeHtml(t.categoriesHeading)}" class="space-y-3.5">
+              <div class="flex items-center justify-between px-1">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(t.categoriesHeading)}</h2>
+                <span class="text-xs text-slate-500 tabular-nums">${escapeHtml(formatNumber(state.categories.length, state.language))}</span>
+              </div>
+
+              <div class="space-y-3">
+                ${state.categories
+                  .map((category) => {
+                    const categoryName = getLocalizedName(category.nameBn, category.nameEn, state.language);
+                    const itemCount = category.items.length;
+                    const checkedCount = countCategoryChecked(category);
+                    const isCatExpanded = !!state.expandedCategoryIds[category.id];
+
+                    return `
+                      <div class="rounded-2xl border bg-white overflow-hidden transition-colors ${
+                        isCatExpanded ? 'border-emerald-500/80 shadow-xs' : 'border-slate-200'
+                      }">
+                        <div class="flex items-center justify-between gap-2 px-3 sm:px-4 py-2 transition-colors ${
+                          isCatExpanded ? 'bg-emerald-50/50 border-b border-emerald-100' : 'hover:bg-slate-50/60'
+                        }">
+                          <button
+                            type="button"
+                            data-action="toggle-category"
+                            data-cat-id="${escapeHtml(category.id)}"
+                            aria-expanded="${isCatExpanded}"
+                            class="flex-1 flex items-center gap-3.5 py-1.5 text-left min-h-[60px] cursor-pointer min-w-0"
+                          >
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                              isCatExpanded ? 'bg-emerald-700 text-white' : 'bg-emerald-50 text-emerald-700'
+                            }">
+                              ${iconSvg(category.iconKey || 'custom', 'w-5 h-5')}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                              <div class="text-base sm:text-lg font-bold text-slate-900 truncate">${escapeHtml(categoryName)}</div>
+                              <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5 tabular-nums">
+                                <span>${escapeHtml(formatNumber(itemCount, state.language))} ${escapeHtml(t.itemsWord)}</span>
+                                <span data-cat-selected="${escapeHtml(category.id)}" class="inline-flex items-center gap-1.5">${
+                                  checkedCount > 0
+                                    ? `<span aria-hidden="true">·</span><span class="font-semibold text-emerald-700">${escapeHtml(formatNumber(checkedCount, state.language))} ${escapeHtml(t.selectedWord)}</span>`
+                                    : ''
+                                }</span>
+                              </div>
+                            </div>
+                            ${iconSvg(
+                              'chevron-down',
+                              `w-5 h-5 shrink-0 transition-transform duration-200 ${
+                                isCatExpanded ? 'rotate-180 text-emerald-700' : 'text-slate-400'
+                              }`
+                            )}
+                          </button>
+
+                          ${
+                            state.isAdminMode
+                              ? `
+                              <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" data-action="open-edit-category" data-cat-id="${escapeHtml(category.id)}" aria-label="${escapeHtml(t.editButton)} ${escapeHtml(categoryName)}" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-amber-700 hover:bg-amber-100/80 transition-colors cursor-pointer">
+                                  ${iconSvg('pencil', 'w-4 h-4')}
+                                </button>
+                                <button type="button" data-action="delete-category" data-cat-id="${escapeHtml(category.id)}" aria-label="${escapeHtml(t.deleteButton)} ${escapeHtml(categoryName)}" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
+                                  ${iconSvg('trash', 'w-4 h-4')}
+                                </button>
+                              </div>
+                            `
+                              : ''
+                          }
+                        </div>
+
+                        ${
+                          isCatExpanded
+                            ? `
+                            <div class="divide-y divide-slate-100">
+                              ${
+                                category.items.length === 0
+                                  ? `
+                                  <div class="p-6 text-center bg-white">
+                                    <p class="text-sm font-semibold text-slate-700">${escapeHtml(t.noItemsYet)}</p>
+                                    <p class="text-xs text-slate-500 mt-1">${escapeHtml(t.addFirstItemHint)}</p>
+                                  </div>
+                                `
+                                  : category.items
+                                      .map((item) => {
+                                        const itemName = getLocalizedName(item.nameBn, item.nameEn, state.language);
+                                        const hasSubItems = item.subItems.length > 0;
+                                        const isItemExpanded = !!state.expandedItemIds[item.id];
+                                        const selectedSubCount = item.subItems.filter((s) => s.checked).length;
+
+                                        if (hasSubItems) {
+                                          return `
+                                            <div class="bg-white">
+                                              <div class="flex items-center justify-between gap-2 px-3 sm:px-4 py-2">
+                                                <button
+                                                  type="button"
+                                                  data-action="toggle-item-accordion"
+                                                  data-item-id="${escapeHtml(item.id)}"
+                                                  aria-expanded="${isItemExpanded}"
+                                                  class="flex-1 flex items-center justify-between gap-3 min-h-[48px] text-left cursor-pointer rounded-xl px-1.5 py-1 hover:bg-slate-50 transition-colors min-w-0"
+                                                >
+                                                  <div class="min-w-0">
+                                                    <div class="text-base font-semibold text-slate-900 truncate">${escapeHtml(itemName)}</div>
+                                                    <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5 tabular-nums">
+                                                      <span>${escapeHtml(formatNumber(item.subItems.length, state.language))} ${escapeHtml(t.varietiesWord)}</span>
+                                                      <span data-item-selected="${escapeHtml(item.id)}" class="inline-flex items-center gap-1.5">${
+                                                        selectedSubCount > 0
+                                                          ? `<span aria-hidden="true">·</span><span class="font-semibold text-emerald-700">${escapeHtml(formatNumber(selectedSubCount, state.language))} ${escapeHtml(t.selectedWord)}</span>`
+                                                          : ''
+                                                      }</span>
+                                                    </div>
+                                                  </div>
+                                                  ${iconSvg(
+                                                    'chevron-down',
+                                                    `w-5 h-5 text-slate-500 shrink-0 transition-transform duration-200 ${
+                                                      isItemExpanded ? 'rotate-180 text-emerald-700' : ''
+                                                    }`
+                                                  )}
+                                                </button>
+
+                                                ${
+                                                  state.isAdminMode
+                                                    ? `
+                                                    <div class="flex items-center gap-1 shrink-0">
+                                                      <button type="button" data-action="open-edit-item" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t.editButton)} ${escapeHtml(itemName)}" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-amber-700 hover:bg-amber-100/80 transition-colors cursor-pointer">
+                                                        ${iconSvg('pencil', 'w-4 h-4')}
+                                                      </button>
+                                                      <button type="button" data-action="delete-item" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t.deleteButton)} ${escapeHtml(itemName)}" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
+                                                        ${iconSvg('trash', 'w-4 h-4')}
+                                                      </button>
+                                                    </div>
+                                                  `
+                                                    : ''
+                                                }
+                                              </div>
+
+                                              ${
+                                                isItemExpanded
+                                                  ? `
+                                                  <div class="bg-[#F8FAF8] border-t border-slate-100 divide-y divide-slate-200/60">
+                                                    ${item.subItems
+                                                      .map((sub) => {
+                                                        const subName = getLocalizedName(sub.nameBn, sub.nameEn, state.language);
+                                                        const subHasQty = !!sub.hasQuantity;
+                                                        return `
+                                                          <div data-entry-row="sub:${escapeHtml(category.id)}:${escapeHtml(item.id)}:${escapeHtml(sub.id)}" class="pl-4 sm:pl-6 pr-3 sm:pr-4 py-2.5 transition-colors ${sub.checked ? 'bg-emerald-50/70' : ''}">
+                                                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                                              <button
+                                                                type="button"
+                                                                role="checkbox"
+                                                                aria-checked="${!!sub.checked}"
+                                                                data-toggle-check="true"
+                                                                data-action="toggle-sub"
+                                                                data-cat-id="${escapeHtml(category.id)}"
+                                                                data-item-id="${escapeHtml(item.id)}"
+                                                                data-sub-id="${escapeHtml(sub.id)}"
+                                                                class="flex-1 flex items-center gap-3 min-h-[44px] text-left cursor-pointer min-w-[140px] py-1"
+                                                              >
+                                                                <span data-check-box="true" class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
+                                                                  sub.checked
+                                                                    ? 'bg-emerald-700 border-emerald-700 text-white'
+                                                                    : 'bg-white border-slate-300 text-transparent'
+                                                                }">
+                                                                  ${iconSvg('check', 'w-4 h-4')}
+                                                                </span>
+                                                                <span data-check-label="true" class="text-[15px] font-medium leading-snug break-words ${
+                                                                  sub.checked ? 'text-emerald-950 font-semibold' : 'text-slate-800'
+                                                                }">
+                                                                  ${escapeHtml(subName)}
+                                                                </span>
+                                                              </button>
+
+                                                              <div class="flex items-center gap-1.5 shrink-0">
+                                                                ${renderQuantityToggleHtml({
+                                                                  hasQuantity: subHasQty,
+                                                                  itemName: subName,
+                                                                  catId: category.id,
+                                                                  itemId: item.id,
+                                                                  subId: sub.id,
+                                                                })}
+                                                                ${
+                                                                  state.isAdminMode
+                                                                    ? `
+                                                                    <button type="button" data-action="open-edit-sub" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" data-sub-id="${escapeHtml(sub.id)}" aria-label="${escapeHtml(t.editButton)} ${escapeHtml(subName)}" class="min-w-[40px] min-h-[44px] flex items-center justify-center rounded-xl text-amber-700 hover:bg-amber-100/80 transition-colors cursor-pointer">
+                                                                      ${iconSvg('pencil', 'w-4 h-4')}
+                                                                    </button>
+                                                                    <button type="button" data-action="delete-sub" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" data-sub-id="${escapeHtml(sub.id)}" aria-label="${escapeHtml(t.deleteButton)} ${escapeHtml(subName)}" class="min-w-[40px] min-h-[44px] flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
+                                                                      ${iconSvg('trash', 'w-4 h-4')}
+                                                                    </button>
+                                                                  `
+                                                                    : ''
+                                                                }
+                                                              </div>
+                                                            </div>
+
+                                                            ${
+                                                              subHasQty
+                                                                ? `<div class="pl-0 sm:pl-9">${renderQuantityPanelHtml({
+                                                                    amount: sub.quantityAmount,
+                                                                    unit: sub.quantityUnit,
+                                                                    itemName: subName,
+                                                                    catId: category.id,
+                                                                    itemId: item.id,
+                                                                    subId: sub.id,
+                                                                  })}</div>`
+                                                                : ''
+                                                            }
+                                                          </div>
+                                                        `;
+                                                      })
+                                                      .join('')}
+
+                                                    <div class="pl-4 sm:pl-6 pr-3 sm:pr-4 py-2">
+                                                      <button type="button" data-action="open-add-sub" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" class="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer whitespace-nowrap">
+                                                        ${iconSvg('plus', 'w-4 h-4 shrink-0')}
+                                                        <span>${escapeHtml(t.addSubItemButton.replace(/^\+\s*/, ''))}</span>
+                                                      </button>
+                                                    </div>
+                                                  </div>
+                                                `
+                                                  : ''
+                                              }
+                                            </div>
+                                          `;
+                                        }
+
+                                        // Standalone item
+                                        const itemHasQty = !!item.hasQuantity;
+                                        return `
+                                          <div data-entry-row="item:${escapeHtml(category.id)}:${escapeHtml(item.id)}" class="px-3 sm:px-4 py-2.5 transition-colors ${item.checked ? 'bg-emerald-50/60' : 'bg-white'}">
+                                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                              <button
+                                                type="button"
+                                                role="checkbox"
+                                                aria-checked="${!!item.checked}"
+                                                data-toggle-check="true"
+                                                data-action="toggle-item"
+                                                data-cat-id="${escapeHtml(category.id)}"
+                                                data-item-id="${escapeHtml(item.id)}"
+                                                class="flex-1 flex items-center gap-3 min-h-[44px] text-left cursor-pointer min-w-[140px] py-1"
+                                              >
+                                                <span data-check-box="true" class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
+                                                  item.checked
+                                                    ? 'bg-emerald-700 border-emerald-700 text-white'
+                                                    : 'bg-white border-slate-300 text-transparent'
+                                                }">
+                                                  ${iconSvg('check', 'w-4 h-4')}
+                                                </span>
+                                                <span data-check-label="true" class="text-base font-medium leading-snug break-words ${
+                                                  item.checked ? 'text-emerald-950 font-semibold' : 'text-slate-900'
+                                                }">
+                                                  ${escapeHtml(itemName)}
+                                                </span>
+                                              </button>
+
+                                              <div class="flex items-center gap-1.5 shrink-0">
+                                                ${renderQuantityToggleHtml({
+                                                  hasQuantity: itemHasQty,
+                                                  itemName,
+                                                  catId: category.id,
+                                                  itemId: item.id,
+                                                })}
+                                                ${
+                                                  state.isAdminMode
+                                                    ? `
+                                                    <button type="button" data-action="open-edit-item" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t.editButton)} ${escapeHtml(itemName)}" class="min-w-[40px] min-h-[44px] flex items-center justify-center rounded-xl text-amber-700 hover:bg-amber-100/80 transition-colors cursor-pointer">
+                                                      ${iconSvg('pencil', 'w-4 h-4')}
+                                                    </button>
+                                                    <button type="button" data-action="delete-item" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t.deleteButton)} ${escapeHtml(itemName)}" class="min-w-[40px] min-h-[44px] flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
+                                                      ${iconSvg('trash', 'w-4 h-4')}
+                                                    </button>
+                                                  `
+                                                    : ''
+                                                }
+                                              </div>
+                                            </div>
+
+                                            ${
+                                              itemHasQty
+                                                ? `<div class="pl-0 sm:pl-9">${renderQuantityPanelHtml({
+                                                    amount: item.quantityAmount,
+                                                    unit: item.quantityUnit,
+                                                    itemName,
+                                                    catId: category.id,
+                                                    itemId: item.id,
+                                                  })}</div>`
+                                                : ''
+                                            }
+
+                                            <div class="pl-9 mt-1">
+                                              <button type="button" data-action="open-add-sub" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" class="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 py-2 -my-1 rounded-lg text-xs font-medium text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer whitespace-nowrap">
+                                                ${iconSvg('plus', 'w-3.5 h-3.5 shrink-0')}
+                                                <span>${escapeHtml(t.addSubItemButton.replace(/^\+\s*/, ''))}</span>
+                                              </button>
+                                            </div>
+                                          </div>
+                                        `;
+                                      })
+                                      .join('')
+                              }
+
+                              <div class="px-3 sm:px-4 py-2.5 bg-slate-50/70">
+                                <button type="button" data-action="open-add-item" data-cat-id="${escapeHtml(category.id)}" class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors cursor-pointer whitespace-nowrap">
+                                  ${iconSvg('plus', 'w-4 h-4 shrink-0')}
+                                  <span>${escapeHtml(t.addItemButton.replace(/^\+\s*/, ''))}</span>
+                                </button>
+                              </div>
+                            </div>
+                          `
+                            : ''
+                        }
+                      </div>
+                    `;
+                  })
+                  .join('')}
+
+                <button
+                  type="button"
+                  data-action="open-add-category"
+                  class="w-full flex items-center justify-center gap-2.5 min-h-[60px] px-4 py-3 rounded-2xl border border-dashed border-emerald-400 bg-emerald-50/40 text-emerald-800 text-sm sm:text-base font-semibold hover:bg-emerald-50 hover:border-emerald-600 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  ${iconSvg('folder-plus', 'w-5 h-5 shrink-0')}
+                  <span>${escapeHtml(t.addCategoryButton)}</span>
+                </button>
+              </div>
+            </section>
+          `;
+        }
+
+        function renderBottomActionBarHtml(totalSelected) {
+          const t = TRANSLATIONS[state.language];
+          return `
+            <div class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] pb-safe">
+              <div class="max-w-6xl mx-auto px-3 sm:px-6 pt-2 pb-1 flex items-center justify-between gap-2">
+                <div class="min-h-[44px] flex items-center shrink-0">
+                  <span id="bottom-selected-counter" class="text-xs sm:text-sm font-bold tabular-nums whitespace-nowrap ${
+                    totalSelected > 0 ? 'text-emerald-800' : 'text-slate-600'
+                  }">
+                    ${escapeHtml(t.compactSelectedLabel(totalSelected))}
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                  <button type="button" data-action="open-preview" class="inline-flex items-center justify-center gap-1 min-h-[44px] px-2.5 sm:px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-800 text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer">
+                    ${iconSvg('eye', 'w-4 h-4 text-emerald-700 shrink-0')}
+                    <span>${escapeHtml(t.previewListButton)}</span>
+                  </button>
+
+                  <button type="button" data-action="share-whatsapp" class="inline-flex items-center justify-center gap-1 min-h-[44px] px-2.5 sm:px-4 py-2 rounded-xl bg-[#15803D] hover:bg-[#166534] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer">
+                    ${iconSvg('message-circle', 'w-4 h-4 shrink-0')}
+                    <span>${escapeHtml(t.whatsappButton)}</span>
+                  </button>
+
+                  <button type="button" data-action="share-sms" class="inline-flex items-center justify-center gap-1 min-h-[44px] px-2.5 sm:px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer">
+                    ${iconSvg('message-square', 'w-4 h-4 shrink-0')}
+                    <span>${escapeHtml(t.smsButton)}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderActiveModalHtml() {
+          const t = TRANSLATIONS[state.language];
+          const modal = state.activeModal;
+          if (!modal) return '';
+
+          if (modal === 'entry' && state.entryTarget) {
+            const target = state.entryTarget;
+            let title = '';
+            let initBn = '';
+            let initEn = '';
+            let submitLabel = t.addButton;
+
+            if (target.type === 'add-category') {
+              title = t.addCategoryTitle;
+            } else if (target.type === 'add-item') {
+              title = t.addItemTitle;
+            } else if (target.type === 'add-subitem') {
+              const { item } = findEntry(target.catId, target.itemId);
+              const parentName = item ? getLocalizedName(item.nameBn, item.nameEn, state.language) : '';
+              title = t.addSubItemTitle(parentName);
+            } else if (target.type === 'edit-category') {
+              const { cat } = findEntry(target.catId);
+              title = t.editCategoryTitle;
+              initBn = cat ? cat.nameBn : '';
+              initEn = cat ? cat.nameEn : '';
+              submitLabel = t.saveButton;
+            } else if (target.type === 'edit-item') {
+              const { item } = findEntry(target.catId, target.itemId);
+              title = t.editItemTitle;
+              initBn = item ? item.nameBn : '';
+              initEn = item ? item.nameEn : '';
+              submitLabel = t.saveButton;
+            } else if (target.type === 'edit-subitem') {
+              const { sub } = findEntry(target.catId, target.itemId, target.subId);
+              title = t.editSubItemTitle;
+              initBn = sub ? sub.nameBn : '';
+              initEn = sub ? sub.nameEn : '';
+              submitLabel = t.saveButton;
+            }
+
+            return `
+              <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="entry-modal-title">
+                <div data-modal-panel="true" class="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-white p-5 sm:p-6 shadow-xl border border-slate-200">
+                  <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden"></div>
+                  <div class="flex items-center justify-between gap-3 mb-4">
+                    <h3 id="entry-modal-title" class="text-lg font-bold text-slate-900">${escapeHtml(title)}</h3>
+                    <button type="button" data-action="close-modal" aria-label="${escapeHtml(t.closeButton)}" class="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+                      ${iconSvg('x', 'w-5 h-5')}
+                    </button>
+                  </div>
+                  <form id="entry-modal-form" class="space-y-4">
+                    <div>
+                      <label for="entry-name-bn" class="block text-sm font-semibold text-slate-700 mb-1.5">${escapeHtml(t.nameBnLabel)}</label>
+                      <input id="entry-name-bn" type="text" value="${escapeHtml(initBn)}" placeholder="${escapeHtml(t.nameBnPlaceholder)}" ${state.language === 'bn' ? 'autofocus' : ''} class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600 focus:border-emerald-600" />
+                    </div>
+                    <div>
+                      <label for="entry-name-en" class="block text-sm font-semibold text-slate-700 mb-1.5">${escapeHtml(t.nameEnLabel)}</label>
+                      <input id="entry-name-en" type="text" value="${escapeHtml(initEn)}" placeholder="${escapeHtml(t.nameEnPlaceholder)}" ${state.language === 'en' ? 'autofocus' : ''} class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600 focus:border-emerald-600" />
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed">${escapeHtml(t.singleNameHint)}</p>
+                    <p id="modal-form-error" class="text-sm font-medium text-rose-600 ${state.modalError ? '' : 'hidden'}" role="alert">${escapeHtml(state.modalError)}</p>
+                    <div class="flex items-center justify-end gap-2.5 pt-2 pb-safe">
+                      <button type="button" data-action="close-modal" class="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">${escapeHtml(t.cancelButton)}</button>
+                      <button type="submit" class="min-h-[44px] px-5 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors cursor-pointer">${escapeHtml(submitLabel)}</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            `;
+          }
+
+          if (modal === 'reset') {
+            return `
+              <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+                <div data-modal-panel="true" class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
+                  <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
+                    ${iconSvg('reset', 'w-6 h-6')}
+                  </div>
+                  <h3 id="reset-modal-title" class="text-lg font-bold text-slate-900">${escapeHtml(t.confirmResetTitle)}</h3>
+                  <p class="text-sm text-slate-600 mt-2 leading-relaxed">${escapeHtml(t.confirmResetBody)}</p>
+                  <div class="flex items-center justify-end gap-2.5 mt-6">
+                    <button type="button" data-action="close-modal" class="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">${escapeHtml(t.cancelButton)}</button>
+                    <button type="button" data-action="confirm-reset" class="min-h-[44px] px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition-colors cursor-pointer">${escapeHtml(t.confirmResetAction)}</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          if (modal === 'offline') {
+            return `
+              <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" role="alertdialog" aria-modal="true" aria-labelledby="offline-modal-message">
+                <div data-modal-panel="true" class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-amber-200 text-center">
+                  <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center mx-auto mb-4">
+                    ${iconSvg('wifi-off', 'w-7 h-7')}
+                  </div>
+                  <p id="offline-modal-message" class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${escapeHtml(t.offlineModalMessage)}</p>
+                  <button type="button" data-action="close-modal" class="mt-6 w-full min-h-[48px] px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-base font-semibold hover:bg-emerald-800 transition-colors cursor-pointer">${escapeHtml(t.offlineModalOk)}</button>
+                </div>
+              </div>
+            `;
+          }
+
+          if (modal === 'preview') {
+            const compiledText = compileShoppingListText(state.categories, state.language);
+            return `
+              <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="preview-list-title">
+                <div data-modal-panel="true" class="w-full sm:max-w-lg max-h-[85vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white p-5 sm:p-6 shadow-xl border border-slate-200">
+                  <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden shrink-0"></div>
+                  <div class="flex items-center justify-between gap-3 mb-3 shrink-0">
+                    <h3 id="preview-list-title" class="text-lg font-bold text-slate-900">${escapeHtml(t.previewListTitle)}</h3>
+                    <button type="button" data-action="close-modal" aria-label="${escapeHtml(t.closeButton)}" class="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+                      ${iconSvg('x', 'w-5 h-5')}
+                    </button>
+                  </div>
+                  <div class="flex-1 overflow-y-auto rounded-xl bg-[#F8FAF8] border border-slate-200 p-4 text-sm sm:text-base text-slate-800 whitespace-pre-wrap leading-relaxed">${
+                    compiledText
+                      ? escapeHtml(compiledText)
+                      : `<span class="text-slate-500">${escapeHtml(t.noItemsInPreview)}</span>`
+                  }</div>
+                  <div class="flex items-center justify-end gap-2.5 pt-4 pb-safe shrink-0">
+                    <button type="button" data-action="copy-preview" ${!compiledText ? 'disabled' : ''} class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer">
+                      ${
+                        state.copiedPreview
+                          ? `${iconSvg('check', 'w-4 h-4')}<span>${escapeHtml(t.copiedNotice)}</span>`
+                          : `${iconSvg('copy', 'w-4 h-4')}<span>${escapeHtml(t.copyListButton)}</span>`
+                      }
+                    </button>
+                    <button type="button" data-action="close-modal" class="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">${escapeHtml(t.closeButton)}</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          if (modal === 'admin-pin') {
+            return `
+              <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="admin-pin-title">
+                <div data-modal-panel="true" class="w-full max-w-xs rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
+                  <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-3">
+                    ${iconSvg('lock', 'w-5 h-5')}
+                  </div>
+                  <h3 id="admin-pin-title" class="text-lg font-bold text-slate-900 mb-3">${escapeHtml(t.adminPinModalTitle)}</h3>
+                  <form id="admin-pin-form" class="space-y-3">
+                    <input id="admin-pin-input" type="password" inputmode="numeric" placeholder="${escapeHtml(t.adminPinPlaceholder)}" autofocus class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-base tracking-widest text-slate-900 placeholder:tracking-normal placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600" />
+                    <p id="modal-form-error" class="text-xs font-medium text-rose-600 ${state.modalError ? '' : 'hidden'}" role="alert">${escapeHtml(state.modalError)}</p>
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                      <button type="button" data-action="close-modal" class="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">${escapeHtml(t.cancelButton)}</button>
+                      <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors cursor-pointer">${escapeHtml(t.adminPinUnlock)}</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            `;
+          }
+
+          if (modal === 'change-pin') {
+            return `
+              <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="change-pin-title">
+                <div data-modal-panel="true" class="w-full max-w-xs rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
+                  <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-3">
+                    ${iconSvg('key-round', 'w-5 h-5')}
+                  </div>
+                  <h3 id="change-pin-title" class="text-lg font-bold text-slate-900 mb-3">${escapeHtml(t.changePinModalTitle)}</h3>
+                  <form id="change-pin-form" class="space-y-3">
+                    <div>
+                      <label for="new-admin-pin" class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t.newPinLabel)}</label>
+                      <input id="new-admin-pin" type="password" inputmode="numeric" placeholder="${escapeHtml(t.newPinPlaceholder)}" autofocus class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-base tracking-widest text-slate-900 placeholder:tracking-normal placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600" />
+                    </div>
+                    <p id="modal-form-error" class="text-xs font-medium text-rose-600 ${state.modalError ? '' : 'hidden'}" role="alert">${escapeHtml(state.modalError)}</p>
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                      <button type="button" data-action="close-modal" class="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">${escapeHtml(t.cancelButton)}</button>
+                      <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors cursor-pointer">${escapeHtml(t.saveButton)}</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            `;
+          }
+
+          if (modal === 'info') {
+            const displayDesc = getLocalizedName(state.appInfo.descBn, state.appInfo.descEn, state.language);
+            const displayCreditLabel = getLocalizedName(
+              state.appInfo.creditLabelBn,
+              state.appInfo.creditLabelEn,
+              state.language
+            );
+            const displayDeveloperName = getLocalizedName(
+              state.appInfo.developerNameBn,
+              state.appInfo.developerNameEn,
+              state.language
+            );
+
+            return `
+              <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="developer-info-title">
+                <div data-modal-panel="true" class="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-slate-200 text-center">
+                  <button type="button" data-action="close-modal" aria-label="${escapeHtml(t.closeButton)}" class="absolute top-3 right-3 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+                    ${iconSvg('x', 'w-5 h-5')}
+                  </button>
+                  <div class="flex justify-center mt-1 mb-3">${appLogoHtml('w-16 h-16', 'amarBazarInfoLogoBg')}</div>
+                  <h3 id="developer-info-title" class="text-xl font-bold text-slate-900">${escapeHtml(t.appTitle)}</h3>
+                  ${displayDesc ? `<p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(displayDesc)}</p>` : ''}
+                  ${
+                    displayCreditLabel || displayDeveloperName
+                      ? `
+                      <div class="mt-5 rounded-xl bg-emerald-50 border border-emerald-200/90 px-4 py-3.5 text-center shadow-2xs">
+                        ${displayCreditLabel ? `<p class="text-xs font-medium text-emerald-800/75 leading-snug">${escapeHtml(displayCreditLabel)}</p>` : ''}
+                        ${displayDeveloperName ? `<p class="mt-1 text-base sm:text-lg font-bold text-emerald-950 leading-snug">${escapeHtml(displayDeveloperName)}</p>` : ''}
+                      </div>
+                    `
+                      : ''
+                  }
+                  <button type="button" data-action="close-modal" class="mt-5 w-full min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors cursor-pointer">${escapeHtml(t.closeButton)}</button>
+                </div>
+              </div>
+            `;
+          }
+
+          if (modal === 'edit-info') {
+            return `
+              <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="edit-app-info-title">
+                <div data-modal-panel="true" class="w-full sm:max-w-lg max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white p-5 sm:p-6 shadow-xl border border-slate-200">
+                  <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden shrink-0"></div>
+                  <div class="flex items-center justify-between gap-3 mb-4 shrink-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+                        ${iconSvg('info', 'w-5 h-5')}
+                      </div>
+                      <h3 id="edit-app-info-title" class="text-lg font-bold text-slate-900 truncate">${escapeHtml(t.editAppInfoTitle)}</h3>
+                    </div>
+                    <button type="button" data-action="close-modal" aria-label="${escapeHtml(t.closeButton)}" class="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer shrink-0">
+                      ${iconSvg('x', 'w-5 h-5')}
+                    </button>
+                  </div>
+                  <form id="edit-app-info-form" class="flex-1 overflow-y-auto space-y-3.5 pr-1">
+                    <div>
+                      <label for="app-desc-bn" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.appDescBnLabel)}</label>
+                      <input id="app-desc-bn" type="text" value="${escapeHtml(state.appInfo.descBn)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-900 focus:outline-2 focus:outline-emerald-600" />
+                    </div>
+                    <div>
+                      <label for="app-desc-en" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.appDescEnLabel)}</label>
+                      <input id="app-desc-en" type="text" value="${escapeHtml(state.appInfo.descEn)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-900 focus:outline-2 focus:outline-emerald-600" />
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label for="app-credit-label-bn" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.creditLabelBnField)}</label>
+                        <input id="app-credit-label-bn" type="text" value="${escapeHtml(state.appInfo.creditLabelBn)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-900 focus:outline-2 focus:outline-emerald-600" />
+                      </div>
+                      <div>
+                        <label for="app-credit-label-en" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.creditLabelEnField)}</label>
+                        <input id="app-credit-label-en" type="text" value="${escapeHtml(state.appInfo.creditLabelEn)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-900 focus:outline-2 focus:outline-emerald-600" />
+                      </div>
+                    </div>
+                    <div>
+                      <label for="app-dev-name-bn" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.developerNameBnField)}</label>
+                      <input id="app-dev-name-bn" type="text" value="${escapeHtml(state.appInfo.developerNameBn)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-900 focus:outline-2 focus:outline-emerald-600" />
+                    </div>
+                    <div>
+                      <label for="app-dev-name-en" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.developerNameEnField)}</label>
+                      <input id="app-dev-name-en" type="text" value="${escapeHtml(state.appInfo.developerNameEn)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-900 focus:outline-2 focus:outline-emerald-600" />
+                    </div>
+                    <p id="modal-form-error" class="text-sm font-medium text-rose-600 ${state.modalError ? '' : 'hidden'}" role="alert">${escapeHtml(state.modalError)}</p>
+                    <div class="flex items-center justify-end gap-2.5 pt-2 pb-safe">
+                      <button type="button" data-action="close-modal" class="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">${escapeHtml(t.cancelButton)}</button>
+                      <button type="submit" class="min-h-[44px] px-5 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors cursor-pointer">${escapeHtml(t.saveButton)}</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            `;
+          }
+
+          if (modal === 'quotes') {
+            const editingQuote = state.editingQuoteId
+              ? state.quotes.find((q) => q.id === state.editingQuoteId) || null
+              : null;
+
+            return `
+              <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="manage-quotes-title">
+                <div data-modal-panel="true" class="w-full sm:max-w-xl max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white p-5 sm:p-6 shadow-xl border border-slate-200">
+                  <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden shrink-0"></div>
+                  <div class="flex items-center justify-between gap-3 mb-4 shrink-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                        ${iconSvg('book-open', 'w-5 h-5')}
+                      </div>
+                      <h3 id="manage-quotes-title" class="text-lg font-bold text-slate-900 truncate">
+                        ${escapeHtml(
+                          state.quoteFormOpen
+                            ? editingQuote
+                              ? t.editQuoteTitle
+                              : t.addQuoteTitle
+                            : t.manageQuotesTitle
+                        )}
+                      </h3>
+                    </div>
+                    <button type="button" data-action="close-modal" aria-label="${escapeHtml(t.closeButton)}" class="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer shrink-0">
+                      ${iconSvg('x', 'w-5 h-5')}
+                    </button>
+                  </div>
+
+                  ${
+                    state.quoteFormOpen
+                      ? `
+                      <form id="quote-form" class="flex-1 overflow-y-auto space-y-3.5 pr-1">
+                        <div>
+                          <label for="quote-text-bn" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.quoteTextBnLabel)}</label>
+                          <textarea id="quote-text-bn" rows="2" placeholder="${escapeHtml(t.quoteTextBnPlaceholder)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600">${escapeHtml(editingQuote ? editingQuote.textBn : '')}</textarea>
+                        </div>
+                        <div>
+                          <label for="quote-text-en" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.quoteTextEnLabel)}</label>
+                          <textarea id="quote-text-en" rows="2" placeholder="${escapeHtml(t.quoteTextEnPlaceholder)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600">${escapeHtml(editingQuote ? editingQuote.textEn : '')}</textarea>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label for="quote-ref-bn" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.quoteRefBnLabel)}</label>
+                            <input id="quote-ref-bn" type="text" value="${escapeHtml(editingQuote ? editingQuote.refBn : '')}" placeholder="${escapeHtml(t.quoteRefBnPlaceholder)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600" />
+                          </div>
+                          <div>
+                            <label for="quote-ref-en" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.quoteRefEnLabel)}</label>
+                            <input id="quote-ref-en" type="text" value="${escapeHtml(editingQuote ? editingQuote.refEn : '')}" placeholder="${escapeHtml(t.quoteRefEnPlaceholder)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600" />
+                          </div>
+                        </div>
+                        <p id="modal-form-error" class="text-sm font-medium text-rose-600 ${state.modalError ? '' : 'hidden'}" role="alert">${escapeHtml(state.modalError)}</p>
+                        <div class="flex items-center justify-end gap-2.5 pt-2 pb-safe">
+                          <button type="button" data-action="close-quote-form" class="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">${escapeHtml(t.cancelButton)}</button>
+                          <button type="submit" class="min-h-[44px] px-5 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors cursor-pointer">${escapeHtml(editingQuote ? t.saveButton : t.addButton)}</button>
+                        </div>
+                      </form>
+                    `
+                      : `
+                      <div class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+                        ${
+                          state.quotes.length === 0
+                            ? `<div class="rounded-xl bg-[#F8FAF8] border border-slate-200 p-6 text-center text-sm text-slate-500">${escapeHtml(t.noQuotesSaved)}</div>`
+                            : state.quotes
+                                .map((q) => {
+                                  const displayQuote = getLocalizedName(q.textBn, q.textEn, state.language);
+                                  const displayRef = getLocalizedName(q.refBn, q.refEn, state.language);
+                                  return `
+                                    <div class="rounded-xl border border-slate-200 bg-[#F8FAF8] p-3.5 flex items-start justify-between gap-3">
+                                      <div class="min-w-0 flex-1">
+                                        <p class="text-sm font-medium text-slate-900 leading-relaxed">${escapeHtml(displayQuote)}</p>
+                                        ${displayRef ? `<p class="text-xs text-slate-500 mt-1">${escapeHtml(displayRef)}</p>` : ''}
+                                      </div>
+                                      <div class="flex items-center gap-1 shrink-0">
+                                        <button type="button" data-action="edit-quote" data-quote-id="${escapeHtml(q.id)}" aria-label="${escapeHtml(t.editButton)}" class="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-amber-700 hover:bg-amber-100/80 transition-colors cursor-pointer">
+                                          ${iconSvg('pencil', 'w-4 h-4')}
+                                        </button>
+                                        <button type="button" data-action="delete-quote" data-quote-id="${escapeHtml(q.id)}" aria-label="${escapeHtml(t.deleteButton)}" class="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
+                                          ${iconSvg('trash', 'w-4 h-4')}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  `;
+                                })
+                                .join('')
+                        }
+                      </div>
+                      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-4 pb-safe shrink-0">
+                        <button type="button" data-action="open-add-quote" class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors cursor-pointer">
+                          ${iconSvg('plus', 'w-4 h-4 shrink-0')}
+                          <span>${escapeHtml(t.addQuoteButton)}</span>
+                        </button>
+                        <button type="button" data-action="close-modal" class="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">${escapeHtml(t.closeButton)}</button>
+                      </div>
+                    `
+                  }
+                </div>
+              </div>
+            `;
+          }
+
+          if (modal === 'ios-guide') {
+            return `
+              <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true">
+                <div data-modal-panel="true" class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
+                  <div class="flex items-center gap-2.5 text-emerald-700 mb-3">
+                    ${iconSvg('share', 'w-5 h-5 shrink-0')}
+                    <h2 class="text-lg font-bold text-slate-900">${escapeHtml(t.iosInstallTitle)}</h2>
+                  </div>
+                  <div class="space-y-2 text-sm text-slate-600 leading-relaxed">
+                    <p>${escapeHtml(t.iosInstallStep1)}</p>
+                    <p>${escapeHtml(t.iosInstallStep2)}</p>
+                  </div>
+                  <button type="button" data-action="close-modal" class="mt-5 w-full min-h-[44px] rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors cursor-pointer">${escapeHtml(t.closeButton)}</button>
+                </div>
+              </div>
+            `;
+          }
+
+          return '';
+        }
+
+        function render() {
+          syncDocumentMeta();
+          const totalSelected = countTotalChecked(state.categories);
+          const root = document.getElementById('app');
+          if (!root) return;
+
+          root.innerHTML = `
+            <div class="min-h-screen flex flex-col bg-[#F8FAF8] text-slate-900">
+              <div class="sticky top-0 z-50 shadow-xs">
+                ${renderQuoteBannerHtml()}
+                ${renderHeaderHtml(totalSelected)}
+              </div>
+
+              <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 pb-32">
+                ${renderCategoriesHtml()}
+              </main>
+
+              <div id="toast-container"></div>
+              ${renderBottomActionBarHtml(totalSelected)}
+              ${renderActiveModalHtml()}
+            </div>
+          `;
+          renderToastOnly();
+        }
+
+        // =====================================================================
+        // 8. Event Handling (Delegated Clicks, Inputs, Forms & Keyboard)
+        // =====================================================================
+        const rootEl = document.getElementById('app');
+
+        rootEl.addEventListener('click', (e) => {
+          // Backdrop click closes modal
+          const backdrop = e.target.closest('[data-modal-backdrop="true"]');
+          if (backdrop && e.target === backdrop) {
+            state.activeModal = null;
+            state.modalError = '';
+            state.quoteFormOpen = false;
+            state.editingQuoteId = null;
+            render();
+            return;
+          }
+
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+
+          const action = btn.getAttribute('data-action');
+          const catId = btn.getAttribute('data-cat-id');
+          const itemId = btn.getAttribute('data-item-id');
+          const subId = btn.getAttribute('data-sub-id');
+          const t = TRANSLATIONS[state.language];
+
+          switch (action) {
+            case 'logo-tap': {
+              const now = Date.now();
+              state.logoTaps = state.logoTaps.filter((ts) => now - ts <= 2500);
+              state.logoTaps.push(now);
+              if (state.logoTaps.length >= 5) {
+                state.logoTaps = [];
+                if (!state.isAdminMode) {
+                  state.activeModal = 'admin-pin';
+                  state.modalError = '';
+                  render();
+                }
+              }
+              break;
+            }
+
+            case 'set-lang': {
+              const lang = btn.getAttribute('data-lang');
+              if (lang === 'bn' || lang === 'en') {
+                state.language = lang;
+                saveLanguage();
+                render();
+              }
+              break;
+            }
+
+            case 'install-pwa': {
+              if (state.deferredPrompt) {
+                state.deferredPrompt.prompt();
+                state.deferredPrompt.userChoice.then((choice) => {
+                  if (choice && choice.outcome === 'accepted') {
+                    state.isInstalled = true;
+                    state.deferredPrompt = null;
+                    render();
+                  }
+                });
+              }
+              break;
+            }
+
+            case 'open-ios-guide':
+              state.activeModal = 'ios-guide';
+              render();
+              break;
+
+            case 'open-reset':
+              state.activeModal = 'reset';
+              render();
+              break;
+
+            case 'confirm-reset': {
+              state.categories.forEach((cat) => {
+                cat.items.forEach((item) => {
+                  item.checked = false;
+                  item.hasQuantity = false;
+                  item.quantityAmount = '';
+                  item.quantityUnit = '';
+                  item.subItems.forEach((sub) => {
+                    sub.checked = false;
+                    sub.hasQuantity = false;
+                    sub.quantityAmount = '';
+                    sub.quantityUnit = '';
+                  });
+                });
+              });
+              saveCategories();
+              state.activeModal = null;
+              render();
+              break;
+            }
+
+            case 'open-info':
+              state.activeModal = 'info';
+              render();
+              break;
+
+            case 'open-edit-info':
+              state.activeModal = 'edit-info';
+              state.modalError = '';
+              render();
+              break;
+
+            case 'open-manage-quotes':
+              state.activeModal = 'quotes';
+              state.quoteFormOpen = false;
+              state.editingQuoteId = null;
+              state.modalError = '';
+              render();
+              break;
+
+            case 'open-change-pin':
+              state.activeModal = 'change-pin';
+              state.modalError = '';
+              render();
+              break;
+
+            case 'exit-admin':
+              state.isAdminMode = false;
+              render();
+              break;
+
+            case 'toggle-category':
+              if (catId) {
+                state.expandedCategoryIds[catId] = !state.expandedCategoryIds[catId];
+                render();
+              }
+              break;
+
+            case 'toggle-item-accordion':
+              if (itemId) {
+                state.expandedItemIds[itemId] = !state.expandedItemIds[itemId];
+                render();
+              }
+              break;
+
+            case 'toggle-item': {
+              const { item } = findEntry(catId, itemId);
+              if (item) {
+                item.checked = !item.checked;
+                saveCategories();
+                render();
+              }
+              break;
+            }
+
+            case 'toggle-sub': {
+              const { sub } = findEntry(catId, itemId, subId);
+              if (sub) {
+                sub.checked = !sub.checked;
+                saveCategories();
+                render();
+              }
+              break;
+            }
+
+            case 'set-has-qty': {
+              const hasQty = btn.getAttribute('data-has-qty') === 'true';
+              const { item, sub } = findEntry(catId, itemId, subId);
+              const target = sub || item;
+              if (target) {
+                target.hasQuantity = hasQty;
+                if (hasQty) target.checked = true;
+                saveCategories();
+                render();
+              }
+              break;
+            }
+
+            case 'select-unit': {
+              const unit = btn.getAttribute('data-unit') || '';
+              const { item, sub } = findEntry(catId, itemId, subId);
+              const target = sub || item;
+              if (target) {
+                target.quantityUnit = unit;
+                target.checked = true;
+                saveCategories();
+                render();
+              }
+              break;
+            }
+
+            case 'open-add-category':
+              state.entryTarget = { type: 'add-category' };
+              state.activeModal = 'entry';
+              state.modalError = '';
+              render();
+              break;
+
+            case 'open-add-item':
+              state.entryTarget = { type: 'add-item', catId };
+              state.activeModal = 'entry';
+              state.modalError = '';
+              render();
+              break;
+
+            case 'open-add-sub':
+              if (itemId) state.expandedItemIds[itemId] = true;
+              state.entryTarget = { type: 'add-subitem', catId, itemId };
+              state.activeModal = 'entry';
+              state.modalError = '';
+              render();
+              break;
+
+            case 'open-edit-category':
+              state.entryTarget = { type: 'edit-category', catId };
+              state.activeModal = 'entry';
+              state.modalError = '';
+              render();
+              break;
+
+            case 'open-edit-item':
+              state.entryTarget = { type: 'edit-item', catId, itemId };
+              state.activeModal = 'entry';
+              state.modalError = '';
+              render();
+              break;
+
+            case 'open-edit-sub':
+              state.entryTarget = { type: 'edit-subitem', catId, itemId, subId };
+              state.activeModal = 'entry';
+              state.modalError = '';
+              render();
+              break;
+
+            case 'delete-category':
+              state.categories = state.categories.filter((c) => c.id !== catId);
+              saveCategories();
+              render();
+              break;
+
+            case 'delete-item': {
+              const { cat } = findEntry(catId);
+              if (cat) {
+                cat.items = cat.items.filter((i) => i.id !== itemId);
+                saveCategories();
+                render();
+              }
+              break;
+            }
+
+            case 'delete-sub': {
+              const { item } = findEntry(catId, itemId);
+              if (item) {
+                item.subItems = item.subItems.filter((s) => s.id !== subId);
+                saveCategories();
+                render();
+              }
+              break;
+            }
+
+            case 'open-preview':
+              state.copiedPreview = false;
+              state.activeModal = 'preview';
+              render();
+              break;
+
+            case 'copy-preview': {
+              const text = compileShoppingListText(state.categories, state.language);
+              if (!text) break;
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard
+                  .writeText(text)
+                  .then(() => {
+                    state.copiedPreview = true;
+                    render();
+                    setTimeout(() => {
+                      if (state.activeModal === 'preview') {
+                        state.copiedPreview = false;
+                        render();
+                      }
+                    }, 2000);
+                  })
+                  .catch(() => {});
+              }
+              break;
+            }
+
+            case 'share-whatsapp': {
+              const total = countTotalChecked(state.categories);
+              if (total === 0) {
+                showToast(t.selectAtLeastOne);
+                break;
+              }
+              if (!navigator.onLine) {
+                state.activeModal = 'offline';
+                render();
+                break;
+              }
+              const compiled = compileShoppingListText(state.categories, state.language);
+              const url = `https://wa.me/?text=${encodeURIComponent(compiled)}`;
+              const anchor = document.createElement('a');
+              anchor.href = url;
+              anchor.target = '_blank';
+              anchor.rel = 'noopener noreferrer';
+              document.body.appendChild(anchor);
+              anchor.click();
+              document.body.removeChild(anchor);
+              break;
+            }
+
+            case 'share-sms': {
+              const total = countTotalChecked(state.categories);
+              if (total === 0) {
+                showToast(t.selectAtLeastOne);
+                break;
+              }
+              const compiled = compileShoppingListText(state.categories, state.language);
+              window.location.href = `sms:?body=${encodeURIComponent(compiled)}`;
+              break;
+            }
+
+            case 'open-add-quote':
+              state.editingQuoteId = null;
+              state.quoteFormOpen = true;
+              state.modalError = '';
+              render();
+              break;
+
+            case 'edit-quote':
+              state.editingQuoteId = btn.getAttribute('data-quote-id');
+              state.quoteFormOpen = true;
+              state.modalError = '';
+              render();
+              break;
+
+            case 'delete-quote': {
+              const qid = btn.getAttribute('data-quote-id');
+              state.quotes = state.quotes.filter((q) => q.id !== qid);
+              saveQuotes();
+              render();
+              break;
+            }
+
+            case 'close-quote-form':
+              state.quoteFormOpen = false;
+              state.editingQuoteId = null;
+              state.modalError = '';
+              render();
+              break;
+
+            case 'close-modal':
+              state.activeModal = null;
+              state.modalError = '';
+              state.quoteFormOpen = false;
+              state.editingQuoteId = null;
+              render();
+              break;
+          }
+        });
+
+        // Live input listener without re-rendering DOM (keeps keyboard focus steady)
+        rootEl.addEventListener('input', (e) => {
+          const targetEl = e.target;
+          if (targetEl.matches('[data-amount-input="true"]')) {
+            const catId = targetEl.getAttribute('data-cat-id');
+            const itemId = targetEl.getAttribute('data-item-id');
+            const subId = targetEl.getAttribute('data-sub-id');
+            const { item, sub } = findEntry(catId, itemId, subId);
+            const entry = sub || item;
+            if (entry) {
+              entry.quantityAmount = targetEl.value;
+              if (targetEl.value.trim()) entry.checked = true;
+              saveCategories();
+              syncCountersAndRowState(catId, itemId, subId);
+            }
+            return;
+          }
+
+          // Clear inline modal error while user types in modal inputs
+          const errEl = document.getElementById('modal-form-error');
+          if (errEl && !errEl.classList.contains('hidden')) {
+            state.modalError = '';
+            errEl.classList.add('hidden');
+            errEl.textContent = '';
+          }
+        });
+
+        // Form submissions inside modals
+        rootEl.addEventListener('submit', (e) => {
+          const form = e.target;
+          const t = TRANSLATIONS[state.language];
+          e.preventDefault();
+
+          if (form.id === 'entry-modal-form' && state.entryTarget) {
+            const bn = (document.getElementById('entry-name-bn')?.value || '').trim();
+            const en = (document.getElementById('entry-name-en')?.value || '').trim();
+            if (!bn && !en) {
+              state.modalError = t.nameRequiredError;
+              const errEl = document.getElementById('modal-form-error');
+              if (errEl) {
+                errEl.textContent = state.modalError;
+                errEl.classList.remove('hidden');
+              }
+              return;
+            }
+            const nameBn = bn || en;
+            const nameEn = en || bn;
+            const target = state.entryTarget;
+
+            if (target.type === 'add-category') {
+              state.categories.push({
+                id: createId('cat'),
+                nameBn,
+                nameEn,
+                iconKey: 'custom',
+                items: [],
+                isCustom: true,
+              });
+            } else if (target.type === 'add-item') {
+              const { cat } = findEntry(target.catId);
+              if (cat) {
+                cat.items.push({
+                  id: createId('item'),
+                  nameBn,
+                  nameEn,
+                  checked: false,
+                  hasQuantity: false,
+                  quantityAmount: '',
+                  quantityUnit: '',
+                  subItems: [],
+                  isCustom: true,
+                });
+              }
+            } else if (target.type === 'add-subitem') {
+              const { item } = findEntry(target.catId, target.itemId);
+              if (item) {
+                item.checked = false;
+                item.subItems.push({
+                  id: createId('sub'),
+                  nameBn,
+                  nameEn,
+                  checked: false,
+                  hasQuantity: false,
+                  quantityAmount: '',
+                  quantityUnit: '',
+                  isCustom: true,
+                });
+              }
+            } else if (target.type === 'edit-category') {
+              const { cat } = findEntry(target.catId);
+              if (cat) {
+                cat.nameBn = nameBn;
+                cat.nameEn = nameEn;
+              }
+            } else if (target.type === 'edit-item') {
+              const { item } = findEntry(target.catId, target.itemId);
+              if (item) {
+                item.nameBn = nameBn;
+                item.nameEn = nameEn;
+              }
+            } else if (target.type === 'edit-subitem') {
+              const { sub } = findEntry(target.catId, target.itemId, target.subId);
+              if (sub) {
+                sub.nameBn = nameBn;
+                sub.nameEn = nameEn;
+              }
+            }
+
+            saveCategories();
+            state.activeModal = null;
+            state.entryTarget = null;
+            state.modalError = '';
+            render();
+            return;
+          }
+
+          if (form.id === 'admin-pin-form') {
+            const inputVal = (document.getElementById('admin-pin-input')?.value || '').trim();
+            if (inputVal === state.adminPin) {
+              state.isAdminMode = true;
+              state.activeModal = null;
+              state.modalError = '';
+              render();
+            } else {
+              state.modalError = t.adminPinWrongError;
+              const errEl = document.getElementById('modal-form-error');
+              if (errEl) {
+                errEl.textContent = state.modalError;
+                errEl.classList.remove('hidden');
+              }
+            }
+            return;
+          }
+
+          if (form.id === 'change-pin-form') {
+            const newPin = (document.getElementById('new-admin-pin')?.value || '').trim();
+            if (newPin.length < 4) {
+              state.modalError = t.pinMinLengthError;
+              const errEl = document.getElementById('modal-form-error');
+              if (errEl) {
+                errEl.textContent = state.modalError;
+                errEl.classList.remove('hidden');
+              }
+              return;
+            }
+            state.adminPin = newPin;
+            saveAdminPin();
+            state.activeModal = null;
+            state.modalError = '';
+            render();
+            showToast(t.pinUpdatedToast);
+            return;
+          }
+
+          if (form.id === 'edit-app-info-form') {
+            const dBn = (document.getElementById('app-desc-bn')?.value || '').trim();
+            const dEn = (document.getElementById('app-desc-en')?.value || '').trim();
+            const lBn = (document.getElementById('app-credit-label-bn')?.value || '').trim();
+            const lEn = (document.getElementById('app-credit-label-en')?.value || '').trim();
+            const nBn = (document.getElementById('app-dev-name-bn')?.value || '').trim();
+            const nEn = (document.getElementById('app-dev-name-en')?.value || '').trim();
+
+            if ((!dBn && !dEn) || (!nBn && !nEn)) {
+              state.modalError = t.appInfoRequiredError;
+              const errEl = document.getElementById('modal-form-error');
+              if (errEl) {
+                errEl.textContent = state.modalError;
+                errEl.classList.remove('hidden');
+              }
+              return;
+            }
+
+            state.appInfo = {
+              descBn: dBn || dEn,
+              descEn: dEn || dBn,
+              creditLabelBn: lBn || lEn,
+              creditLabelEn: lEn || lBn,
+              developerNameBn: nBn || nEn,
+              developerNameEn: nEn || nBn,
+            };
+            saveAppInfo();
+            state.activeModal = null;
+            state.modalError = '';
+            render();
+            showToast(t.appInfoUpdatedToast);
+            return;
+          }
+
+          if (form.id === 'quote-form') {
+            const bn = (document.getElementById('quote-text-bn')?.value || '').trim();
+            const en = (document.getElementById('quote-text-en')?.value || '').trim();
+            const rBn = (document.getElementById('quote-ref-bn')?.value || '').trim();
+            const rEn = (document.getElementById('quote-ref-en')?.value || '').trim();
+
+            if (!bn && !en) {
+              state.modalError = t.quoteRequiredError;
+              const errEl = document.getElementById('modal-form-error');
+              if (errEl) {
+                errEl.textContent = state.modalError;
+                errEl.classList.remove('hidden');
+              }
+              return;
+            }
+
+            const payload = {
+              textBn: bn || en,
+              textEn: en || bn,
+              refBn: rBn || rEn,
+              refEn: rEn || rBn,
+            };
+
+            if (state.editingQuoteId) {
+              state.quotes = state.quotes.map((q) =>
+                q.id === state.editingQuoteId ? { id: q.id, ...payload } : q
+              );
+            } else {
+              state.quotes.push({ id: createId('quote'), ...payload });
+            }
+
+            saveQuotes();
+            state.quoteFormOpen = false;
+            state.editingQuoteId = null;
+            state.modalError = '';
+            render();
+          }
+        });
+
+        // Escape key closes active modal or quote form
+        window.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape' || !state.activeModal) return;
+          if (state.activeModal === 'quotes' && state.quoteFormOpen) {
+            state.quoteFormOpen = false;
+            state.editingQuoteId = null;
+            state.modalError = '';
+          } else {
+            state.activeModal = null;
+            state.modalError = '';
+            state.quoteFormOpen = false;
+            state.editingQuoteId = null;
+          }
+          render();
+        });
+
+        // Network & PWA Install listeners
+        window.addEventListener('online', () => {
+          state.isOnline = true;
+          render();
+        });
+        window.addEventListener('offline', () => {
+          state.isOnline = false;
+          render();
+        });
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          state.deferredPrompt = e;
+          render();
+        });
+        window.addEventListener('appinstalled', () => {
+          state.isInstalled = true;
+          state.deferredPrompt = null;
+          render();
+        });
+
+        // Initial render
+        render();
+      })();
+    </script>
+  </body>
+</html>
