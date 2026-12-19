@@ -15,8 +15,8 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: 'আমার বাজার / My Shopping',
-          short_name: 'আমার বাজার',
+          name: 'Amar Bazar',
+          short_name: 'Amar Bazar',
           description: 'Offline-ready bilingual family grocery and market list app in Bengali and English.',
           theme_color: '#15803d',
           background_color: '#F8FAF8',
