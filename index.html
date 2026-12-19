@@ -576,6 +576,14 @@
             autoTranslateOfflineFallback: 'অফলাইন - মূল লেখা কপি হয়েছে',
             autoTranslateErrorFallback: 'অনুবাদ ব্যর্থ - মূল লেখা কপি হয়েছে',
             autoTranslateHint: 'এক ভাষায় লিখলে অন্যটি স্বয়ংক্রিয়ভাবে অনুবাদ হবে। চাইলে এডিট করতে পারবেন।',
+            userGuideTitle: 'ব্যবহার নির্দেশিকা',
+            userGuideDefault: 'নির্দেশিকা শীঘ্রই যুক্ত করা হবে...',
+            userGuideBnLabel: 'ব্যবহার নির্দেশিকা (বাংলা)',
+            userGuideEnLabel: 'ব্যবহার নির্দেশিকা (ইংরেজি)',
+            userGuidePlaceholderBn: 'নির্দেশিকা বা বুলেট পয়েন্ট লিখুন (প্রতি লাইনে একটি)...',
+            userGuidePlaceholderEn: 'ইংরেজিতে নির্দেশিকা বা বুলেট পয়েন্ট লিখুন...',
+            moveUpLabel: 'উপরে নিন',
+            moveDownLabel: 'নিচে নিন',
           },
           en: {
             appTitle: 'My Shopping',
@@ -682,12 +690,22 @@
             autoTranslateOfflineFallback: 'Offline - copied source text',
             autoTranslateErrorFallback: 'Could not translate - copied source text',
             autoTranslateHint: 'Type in either language to auto-translate the other. You can edit anytime.',
+            userGuideTitle: 'User Guide',
+            userGuideDefault: 'User guide will be added soon...',
+            userGuideBnLabel: 'User Guide (Bengali)',
+            userGuideEnLabel: 'User Guide (English)',
+            userGuidePlaceholderBn: 'Write Bengali instructions or bullet points (one per line)...',
+            userGuidePlaceholderEn: 'Write English instructions or bullet points (one per line)...',
+            moveUpLabel: 'Move Up',
+            moveDownLabel: 'Move Down',
           },
         };
 
         const DEFAULT_APP_INFO = {
           descBn: TRANSLATIONS.bn.appOneLineDesc,
           descEn: TRANSLATIONS.en.appOneLineDesc,
+          userGuideBn: TRANSLATIONS.bn.userGuideDefault,
+          userGuideEn: TRANSLATIONS.en.userGuideDefault,
           creditLabelBn: TRANSLATIONS.bn.creditLabelDefault,
           creditLabelEn: TRANSLATIONS.en.creditLabelDefault,
           developerNameBn: TRANSLATIONS.bn.developerNameDefault,
@@ -837,6 +855,14 @@
               typeof raw.developerNameEn === 'string' && raw.developerNameEn.trim()
                 ? raw.developerNameEn
                 : legacyEn.name,
+            userGuideBn:
+              typeof raw.userGuideBn === 'string'
+                ? raw.userGuideBn
+                : DEFAULT_APP_INFO.userGuideBn,
+            userGuideEn:
+              typeof raw.userGuideEn === 'string'
+                ? raw.userGuideEn
+                : DEFAULT_APP_INFO.userGuideEn,
           };
         }
 
@@ -1281,6 +1307,10 @@
               return `<svg ${base}><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/></svg>`;
             case 'chevron-down':
               return `<svg ${base}><path d="m6 9 6 6 6-6"/></svg>`;
+            case 'move-up':
+              return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="${className}" aria-hidden="true"><path d="M12 6 4 17h16L12 6Z"/></svg>`;
+            case 'move-down':
+              return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="${className}" aria-hidden="true"><path d="M12 18 20 7H4l8 11Z"/></svg>`;
             case 'check':
               return `<svg ${base} stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>`;
             case 'pencil':
@@ -1657,6 +1687,7 @@
         const BILINGUAL_FIELD_PAIRS = [
           { key: 'entry-name', bnId: 'entry-name-bn', enId: 'entry-name-en', statusId: 'status-entry-name' },
           { key: 'app-desc', bnId: 'app-desc-bn', enId: 'app-desc-en', statusId: 'status-app-desc' },
+          { key: 'app-user-guide', bnId: 'app-user-guide-bn', enId: 'app-user-guide-en', statusId: 'status-app-user-guide' },
           { key: 'app-credit-label', bnId: 'app-credit-label-bn', enId: 'app-credit-label-en', statusId: 'status-app-credit-label' },
           { key: 'app-dev-name', bnId: 'app-dev-name-bn', enId: 'app-dev-name-en', statusId: 'status-app-dev-name' },
           { key: 'quote-text', bnId: 'quote-text-bn', enId: 'quote-text-en', statusId: 'status-quote-text' },
@@ -2258,6 +2289,63 @@
           `;
         }
 
+        function getReorderBounds(arr, id) {
+          if (!Array.isArray(arr)) return { found: false, isFirst: true, isLast: true };
+          const idx = arr.findIndex((x) => x.id === id);
+          if (idx === -1) return { found: false, isFirst: true, isLast: true };
+          return { found: true, isFirst: idx === 0, isLast: idx === arr.length - 1 };
+        }
+
+        function swapInArrayById(arr, id, delta) {
+          if (!Array.isArray(arr)) return false;
+          const idx = arr.findIndex((x) => x.id === id);
+          if (idx === -1) return false;
+          const targetIdx = idx + delta;
+          if (targetIdx < 0 || targetIdx >= arr.length) return false;
+          const tmp = arr[idx];
+          arr[idx] = arr[targetIdx];
+          arr[targetIdx] = tmp;
+          return true;
+        }
+
+        function renderAdminOrderButtonsHtml({ actionUp, actionDown, targetAttrs, name, isFirst, isLast }) {
+          const t = TRANSLATIONS[state.language];
+          return `
+            <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50/90 p-0.5 shrink-0">
+              <button
+                type="button"
+                data-action="${actionUp}"
+                ${targetAttrs}
+                ${isFirst ? 'disabled' : ''}
+                aria-label="${escapeHtml(t.moveUpLabel)} ${escapeHtml(name)}"
+                title="${escapeHtml(t.moveUpLabel)}"
+                class="w-7 h-8 sm:w-8 sm:h-9 flex items-center justify-center rounded-lg transition-colors ${
+                  isFirst
+                    ? 'text-slate-300 cursor-not-allowed'
+                    : 'text-emerald-700 hover:bg-emerald-100/80 active:bg-emerald-200/70 cursor-pointer'
+                }"
+              >
+                ${iconSvg('move-up', 'w-3 h-3 sm:w-3.5 sm:h-3.5')}
+              </button>
+              <button
+                type="button"
+                data-action="${actionDown}"
+                ${targetAttrs}
+                ${isLast ? 'disabled' : ''}
+                aria-label="${escapeHtml(t.moveDownLabel)} ${escapeHtml(name)}"
+                title="${escapeHtml(t.moveDownLabel)}"
+                class="w-7 h-8 sm:w-8 sm:h-9 flex items-center justify-center rounded-lg transition-colors ${
+                  isLast
+                    ? 'text-slate-300 cursor-not-allowed'
+                    : 'text-emerald-700 hover:bg-emerald-100/80 active:bg-emerald-200/70 cursor-pointer'
+                }"
+              >
+                ${iconSvg('move-down', 'w-3 h-3 sm:w-3.5 sm:h-3.5')}
+              </button>
+            </div>
+          `;
+        }
+
         function renderCategoriesHtml() {
           const t = TRANSLATIONS[state.language];
 
@@ -2275,6 +2363,10 @@
                     const itemCount = category.items.length;
                     const checkedCount = countCategoryChecked(category);
                     const isCatExpanded = !!state.expandedCategoryIds[category.id];
+                    const catMasterBounds = getReorderBounds(state.masterData.categories, category.id);
+                    const catBounds = catMasterBounds.found
+                      ? catMasterBounds
+                      : getReorderBounds(state.personalCustom.categories, category.id);
 
                     return `
                       <div class="rounded-2xl border bg-white overflow-hidden transition-colors ${
@@ -2317,11 +2409,19 @@
                           ${
                             state.isAdminMode
                               ? `
-                              <div class="flex items-center gap-1 shrink-0">
-                                <button type="button" data-action="open-edit-category" data-cat-id="${escapeHtml(category.id)}" aria-label="${escapeHtml(t.editButton)} ${escapeHtml(categoryName)}" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-amber-700 hover:bg-amber-100/80 transition-colors cursor-pointer">
+                              <div class="flex items-center gap-0.5 sm:gap-1 shrink-0">
+                                ${renderAdminOrderButtonsHtml({
+                                  actionUp: 'move-cat-up',
+                                  actionDown: 'move-cat-down',
+                                  targetAttrs: `data-cat-id="${escapeHtml(category.id)}"`,
+                                  name: categoryName,
+                                  isFirst: catBounds.isFirst,
+                                  isLast: catBounds.isLast,
+                                })}
+                                <button type="button" data-action="open-edit-category" data-cat-id="${escapeHtml(category.id)}" aria-label="${escapeHtml(t.editButton)} ${escapeHtml(categoryName)}" class="min-w-[36px] sm:min-w-[42px] min-h-[40px] flex items-center justify-center rounded-xl text-amber-700 hover:bg-amber-100/80 transition-colors cursor-pointer">
                                   ${iconSvg('pencil', 'w-4 h-4')}
                                 </button>
-                                <button type="button" data-action="delete-category" data-cat-id="${escapeHtml(category.id)}" aria-label="${escapeHtml(t.deleteButton)} ${escapeHtml(categoryName)}" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
+                                <button type="button" data-action="delete-category" data-cat-id="${escapeHtml(category.id)}" aria-label="${escapeHtml(t.deleteButton)} ${escapeHtml(categoryName)}" class="min-w-[36px] sm:min-w-[42px] min-h-[40px] flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
                                   ${iconSvg('trash', 'w-4 h-4')}
                                 </button>
                               </div>
@@ -2348,6 +2448,16 @@
                                         const hasSubItems = item.subItems.length > 0;
                                         const isItemExpanded = !!state.expandedItemIds[item.id];
                                         const selectedSubCount = item.subItems.filter((s) => s.checked).length;
+                                        const masterCatRef = state.masterData.categories.find((c) => c.id === category.id);
+                                        const personalCatRef = state.personalCustom.categories.find((c) => c.id === category.id);
+                                        const itemMasterBounds = masterCatRef
+                                          ? getReorderBounds(masterCatRef.items, item.id)
+                                          : { found: false, isFirst: true, isLast: true };
+                                        const itemBounds = itemMasterBounds.found
+                                          ? itemMasterBounds
+                                          : personalCatRef
+                                            ? getReorderBounds(personalCatRef.items, item.id)
+                                            : getReorderBounds(state.personalCustom.itemsByCatId[category.id], item.id);
 
                                         if (hasSubItems) {
                                           return `
@@ -2382,11 +2492,19 @@
                                                 ${
                                                   state.isAdminMode
                                                     ? `
-                                                    <div class="flex items-center gap-1 shrink-0">
-                                                      <button type="button" data-action="open-edit-item" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t.editButton)} ${escapeHtml(itemName)}" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-amber-700 hover:bg-amber-100/80 transition-colors cursor-pointer">
+                                                    <div class="flex items-center gap-0.5 sm:gap-1 shrink-0">
+                                                      ${renderAdminOrderButtonsHtml({
+                                                        actionUp: 'move-item-up',
+                                                        actionDown: 'move-item-down',
+                                                        targetAttrs: `data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}"`,
+                                                        name: itemName,
+                                                        isFirst: itemBounds.isFirst,
+                                                        isLast: itemBounds.isLast,
+                                                      })}
+                                                      <button type="button" data-action="open-edit-item" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t.editButton)} ${escapeHtml(itemName)}" class="min-w-[36px] sm:min-w-[42px] min-h-[40px] flex items-center justify-center rounded-xl text-amber-700 hover:bg-amber-100/80 transition-colors cursor-pointer">
                                                         ${iconSvg('pencil', 'w-4 h-4')}
                                                       </button>
-                                                      <button type="button" data-action="delete-item" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t.deleteButton)} ${escapeHtml(itemName)}" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
+                                                      <button type="button" data-action="delete-item" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t.deleteButton)} ${escapeHtml(itemName)}" class="min-w-[36px] sm:min-w-[42px] min-h-[40px] flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
                                                         ${iconSvg('trash', 'w-4 h-4')}
                                                       </button>
                                                     </div>
@@ -2403,6 +2521,16 @@
                                                       .map((sub) => {
                                                         const subName = getLocalizedName(sub.nameBn, sub.nameEn, state.language);
                                                         const subHasQty = !!sub.hasQuantity;
+                                                        const masterItemRef = masterCatRef ? masterCatRef.items.find((i) => i.id === item.id) : null;
+                                                        const personalItemRef = personalCatRef ? personalCatRef.items.find((i) => i.id === item.id) : null;
+                                                        const subMasterBounds = masterItemRef
+                                                          ? getReorderBounds(masterItemRef.subItems, sub.id)
+                                                          : { found: false, isFirst: true, isLast: true };
+                                                        const subBounds = subMasterBounds.found
+                                                          ? subMasterBounds
+                                                          : personalItemRef
+                                                            ? getReorderBounds(personalItemRef.subItems, sub.id)
+                                                            : getReorderBounds(state.personalCustom.subItemsByItemId[item.id], sub.id);
                                                         return `
                                                           <div data-entry-row="sub:${escapeHtml(category.id)}:${escapeHtml(item.id)}:${escapeHtml(sub.id)}" class="pl-4 sm:pl-6 pr-3 sm:pr-4 py-2.5 transition-colors ${sub.checked ? 'bg-emerald-50/70' : ''}">
                                                             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2431,7 +2559,7 @@
                                                                 </span>
                                                               </button>
 
-                                                              <div class="flex items-center gap-1.5 shrink-0">
+                                                              <div class="flex flex-wrap items-center gap-1 sm:gap-1.5 shrink-0">
                                                                 ${renderQuantityToggleHtml({
                                                                   hasQuantity: subHasQty,
                                                                   itemName: subName,
@@ -2442,12 +2570,22 @@
                                                                 ${
                                                                   state.isAdminMode
                                                                     ? `
-                                                                    <button type="button" data-action="open-edit-sub" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" data-sub-id="${escapeHtml(sub.id)}" aria-label="${escapeHtml(t.editButton)} ${escapeHtml(subName)}" class="min-w-[40px] min-h-[44px] flex items-center justify-center rounded-xl text-amber-700 hover:bg-amber-100/80 transition-colors cursor-pointer">
-                                                                      ${iconSvg('pencil', 'w-4 h-4')}
-                                                                    </button>
-                                                                    <button type="button" data-action="delete-sub" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" data-sub-id="${escapeHtml(sub.id)}" aria-label="${escapeHtml(t.deleteButton)} ${escapeHtml(subName)}" class="min-w-[40px] min-h-[44px] flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
-                                                                      ${iconSvg('trash', 'w-4 h-4')}
-                                                                    </button>
+                                                                    <div class="flex items-center gap-0.5 shrink-0">
+                                                                      ${renderAdminOrderButtonsHtml({
+                                                                        actionUp: 'move-sub-up',
+                                                                        actionDown: 'move-sub-down',
+                                                                        targetAttrs: `data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" data-sub-id="${escapeHtml(sub.id)}"`,
+                                                                        name: subName,
+                                                                        isFirst: subBounds.isFirst,
+                                                                        isLast: subBounds.isLast,
+                                                                      })}
+                                                                      <button type="button" data-action="open-edit-sub" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" data-sub-id="${escapeHtml(sub.id)}" aria-label="${escapeHtml(t.editButton)} ${escapeHtml(subName)}" class="min-w-[36px] min-h-[40px] flex items-center justify-center rounded-xl text-amber-700 hover:bg-amber-100/80 transition-colors cursor-pointer">
+                                                                        ${iconSvg('pencil', 'w-4 h-4')}
+                                                                      </button>
+                                                                      <button type="button" data-action="delete-sub" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" data-sub-id="${escapeHtml(sub.id)}" aria-label="${escapeHtml(t.deleteButton)} ${escapeHtml(subName)}" class="min-w-[36px] min-h-[40px] flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
+                                                                        ${iconSvg('trash', 'w-4 h-4')}
+                                                                      </button>
+                                                                    </div>
                                                                   `
                                                                     : ''
                                                                 }
@@ -2514,7 +2652,7 @@
                                                 </span>
                                               </button>
 
-                                              <div class="flex items-center gap-1.5 shrink-0">
+                                              <div class="flex flex-wrap items-center gap-1 sm:gap-1.5 shrink-0">
                                                 ${renderQuantityToggleHtml({
                                                   hasQuantity: itemHasQty,
                                                   itemName,
@@ -2524,12 +2662,22 @@
                                                 ${
                                                   state.isAdminMode
                                                     ? `
-                                                    <button type="button" data-action="open-edit-item" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t.editButton)} ${escapeHtml(itemName)}" class="min-w-[40px] min-h-[44px] flex items-center justify-center rounded-xl text-amber-700 hover:bg-amber-100/80 transition-colors cursor-pointer">
-                                                      ${iconSvg('pencil', 'w-4 h-4')}
-                                                    </button>
-                                                    <button type="button" data-action="delete-item" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t.deleteButton)} ${escapeHtml(itemName)}" class="min-w-[40px] min-h-[44px] flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
-                                                      ${iconSvg('trash', 'w-4 h-4')}
-                                                    </button>
+                                                    <div class="flex items-center gap-0.5 shrink-0">
+                                                      ${renderAdminOrderButtonsHtml({
+                                                        actionUp: 'move-item-up',
+                                                        actionDown: 'move-item-down',
+                                                        targetAttrs: `data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}"`,
+                                                        name: itemName,
+                                                        isFirst: itemBounds.isFirst,
+                                                        isLast: itemBounds.isLast,
+                                                      })}
+                                                      <button type="button" data-action="open-edit-item" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t.editButton)} ${escapeHtml(itemName)}" class="min-w-[36px] min-h-[40px] flex items-center justify-center rounded-xl text-amber-700 hover:bg-amber-100/80 transition-colors cursor-pointer">
+                                                        ${iconSvg('pencil', 'w-4 h-4')}
+                                                      </button>
+                                                      <button type="button" data-action="delete-item" data-cat-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t.deleteButton)} ${escapeHtml(itemName)}" class="min-w-[36px] min-h-[40px] flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
+                                                        ${iconSvg('trash', 'w-4 h-4')}
+                                                      </button>
+                                                    </div>
                                                   `
                                                     : ''
                                                 }
@@ -2807,6 +2955,11 @@
 
           if (modal === 'info') {
             const displayDesc = getLocalizedName(state.appInfo.descBn, state.appInfo.descEn, state.language);
+            const displayUserGuide = getLocalizedName(
+              state.appInfo.userGuideBn,
+              state.appInfo.userGuideEn,
+              state.language
+            );
             const displayCreditLabel = getLocalizedName(
               state.appInfo.creditLabelBn,
               state.appInfo.creditLabelEn,
@@ -2820,24 +2973,39 @@
 
             return `
               <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="developer-info-title">
-                <div data-modal-panel="true" class="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-slate-200 text-center">
+                <div data-modal-panel="true" class="relative w-full max-w-sm max-h-[88vh] flex flex-col rounded-2xl bg-white p-6 shadow-xl border border-slate-200 text-center">
                   <button type="button" data-action="close-modal" aria-label="${escapeHtml(t.closeButton)}" class="absolute top-3 right-3 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
                     ${iconSvg('x', 'w-5 h-5')}
                   </button>
-                  <div class="flex justify-center mt-1 mb-3">${appLogoHtml('w-16 h-16', 'amarBazarInfoLogoBg')}</div>
-                  <h3 id="developer-info-title" class="text-xl font-bold text-slate-900">${escapeHtml(t.appTitle)}</h3>
-                  ${displayDesc ? `<p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(displayDesc)}</p>` : ''}
-                  ${
-                    displayCreditLabel || displayDeveloperName
-                      ? `
-                      <div class="mt-5 rounded-xl bg-emerald-50 border border-emerald-200/90 px-4 py-3.5 text-center shadow-2xs">
-                        ${displayCreditLabel ? `<p class="text-xs font-medium text-emerald-800/75 leading-snug">${escapeHtml(displayCreditLabel)}</p>` : ''}
-                        ${displayDeveloperName ? `<p class="mt-1 text-base sm:text-lg font-bold text-emerald-950 leading-snug">${escapeHtml(displayDeveloperName)}</p>` : ''}
-                      </div>
-                    `
-                      : ''
-                  }
-                  <button type="button" data-action="close-modal" class="mt-5 w-full min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors cursor-pointer">${escapeHtml(t.closeButton)}</button>
+                  <div class="flex-1 overflow-y-auto pr-0.5">
+                    <div class="flex justify-center mt-1 mb-3">${appLogoHtml('w-16 h-16', 'amarBazarInfoLogoBg')}</div>
+                    <h3 id="developer-info-title" class="text-xl font-bold text-slate-900">${escapeHtml(t.appTitle)}</h3>
+                    ${displayDesc ? `<p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(displayDesc)}</p>` : ''}
+                    ${
+                      displayUserGuide
+                        ? `
+                        <div class="mt-4 rounded-xl bg-slate-50 border border-slate-200/90 px-4 py-3 text-left">
+                          <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800 mb-1.5">
+                            ${iconSvg('book-open', 'w-3.5 h-3.5 text-emerald-700 shrink-0')}
+                            <span>${escapeHtml(t.userGuideTitle)}</span>
+                          </div>
+                          <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed whitespace-pre-line break-words">${escapeHtml(displayUserGuide)}</p>
+                        </div>
+                      `
+                        : ''
+                    }
+                    ${
+                      displayCreditLabel || displayDeveloperName
+                        ? `
+                        <div class="mt-4 rounded-xl bg-emerald-50 border border-emerald-200/90 px-4 py-3.5 text-center shadow-2xs">
+                          ${displayCreditLabel ? `<p class="text-xs font-medium text-emerald-800/75 leading-snug">${escapeHtml(displayCreditLabel)}</p>` : ''}
+                          ${displayDeveloperName ? `<p class="mt-1 text-base sm:text-lg font-bold text-emerald-950 leading-snug">${escapeHtml(displayDeveloperName)}</p>` : ''}
+                        </div>
+                      `
+                        : ''
+                    }
+                  </div>
+                  <button type="button" data-action="close-modal" class="mt-4 shrink-0 w-full min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors cursor-pointer">${escapeHtml(t.closeButton)}</button>
                 </div>
               </div>
             `;
@@ -2870,6 +3038,17 @@
                     <div>
                       <label for="app-desc-en" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.appDescEnLabel)}</label>
                       <input id="app-desc-en" type="text" value="${escapeHtml(state.appInfo.descEn)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-900 focus:outline-2 focus:outline-emerald-600" />
+                    </div>
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-1">
+                        <label for="app-user-guide-bn" class="block text-sm font-semibold text-slate-700">${escapeHtml(t.userGuideBnLabel)}</label>
+                        <span id="status-app-user-guide" class="hidden" aria-live="polite"></span>
+                      </div>
+                      <textarea id="app-user-guide-bn" rows="3" placeholder="${escapeHtml(t.userGuidePlaceholderBn)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600">${escapeHtml(state.appInfo.userGuideBn)}</textarea>
+                    </div>
+                    <div>
+                      <label for="app-user-guide-en" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.userGuideEnLabel)}</label>
+                      <textarea id="app-user-guide-en" rows="3" placeholder="${escapeHtml(t.userGuidePlaceholderEn)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600">${escapeHtml(state.appInfo.userGuideEn)}</textarea>
                     </div>
                     <div>
                       <div class="flex items-center justify-between gap-2 mb-1">
@@ -3302,6 +3481,62 @@
               state.modalError = '';
               render();
               break;
+
+            case 'move-cat-up':
+            case 'move-cat-down': {
+              const delta = action === 'move-cat-up' ? -1 : 1;
+              if (swapInArrayById(state.masterData.categories, catId, delta)) {
+                saveMasterCache();
+                pushMasterDataToCloud();
+              } else if (swapInArrayById(state.personalCustom.categories, catId, delta)) {
+                savePersonalCustom();
+              }
+              rebuildCategories();
+              render();
+              break;
+            }
+
+            case 'move-item-up':
+            case 'move-item-down': {
+              const delta = action === 'move-item-up' ? -1 : 1;
+              const masterCat = state.masterData.categories.find((c) => c.id === catId);
+              if (masterCat && swapInArrayById(masterCat.items, itemId, delta)) {
+                saveMasterCache();
+                pushMasterDataToCloud();
+              } else {
+                const personalCat = state.personalCustom.categories.find((c) => c.id === catId);
+                if (personalCat && swapInArrayById(personalCat.items, itemId, delta)) {
+                  savePersonalCustom();
+                } else if (swapInArrayById(state.personalCustom.itemsByCatId[catId], itemId, delta)) {
+                  savePersonalCustom();
+                }
+              }
+              rebuildCategories();
+              render();
+              break;
+            }
+
+            case 'move-sub-up':
+            case 'move-sub-down': {
+              const delta = action === 'move-sub-up' ? -1 : 1;
+              const masterCat = state.masterData.categories.find((c) => c.id === catId);
+              const masterItem = masterCat ? masterCat.items.find((i) => i.id === itemId) : null;
+              if (masterItem && swapInArrayById(masterItem.subItems, subId, delta)) {
+                saveMasterCache();
+                pushMasterDataToCloud();
+              } else {
+                const personalCat = state.personalCustom.categories.find((c) => c.id === catId);
+                const personalItem = personalCat ? personalCat.items.find((i) => i.id === itemId) : null;
+                if (personalItem && swapInArrayById(personalItem.subItems, subId, delta)) {
+                  savePersonalCustom();
+                } else if (swapInArrayById(state.personalCustom.subItemsByItemId[itemId], subId, delta)) {
+                  savePersonalCustom();
+                }
+              }
+              rebuildCategories();
+              render();
+              break;
+            }
 
             case 'delete-category': {
               const prevLen = state.masterData.categories.length;
@@ -3789,6 +4024,8 @@
           if (form.id === 'edit-app-info-form') {
             const dBn = (document.getElementById('app-desc-bn')?.value || '').trim();
             const dEn = (document.getElementById('app-desc-en')?.value || '').trim();
+            const gBn = (document.getElementById('app-user-guide-bn')?.value || '').trim();
+            const gEn = (document.getElementById('app-user-guide-en')?.value || '').trim();
             const lBn = (document.getElementById('app-credit-label-bn')?.value || '').trim();
             const lEn = (document.getElementById('app-credit-label-en')?.value || '').trim();
             const nBn = (document.getElementById('app-dev-name-bn')?.value || '').trim();
@@ -3807,6 +4044,8 @@
             state.appInfo = {
               descBn: dBn || dEn,
               descEn: dEn || dBn,
+              userGuideBn: gBn || gEn,
+              userGuideEn: gEn || gBn,
               creditLabelBn: lBn || lEn,
               creditLabelEn: lEn || lBn,
               developerNameBn: nBn || nEn,
