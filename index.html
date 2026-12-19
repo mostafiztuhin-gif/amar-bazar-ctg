@@ -571,6 +571,11 @@
             cloudSyncing: 'সিঙ্ক হচ্ছে...',
             cloudOffline: 'অফলাইন - সিঙ্ক করতে ইন্টারনেট দিন',
             cloudError: 'সিঙ্ক ত্রুটি - লোকালি সংরক্ষিত',
+            translatingStatus: 'অনুবাদ হচ্ছে...',
+            autoTranslatedStatus: 'স্বয়ংক্রিয় অনুবাদ ✓',
+            autoTranslateOfflineFallback: 'অফলাইন - মূল লেখা কপি হয়েছে',
+            autoTranslateErrorFallback: 'অনুবাদ ব্যর্থ - মূল লেখা কপি হয়েছে',
+            autoTranslateHint: 'এক ভাষায় লিখলে অন্যটি স্বয়ংক্রিয়ভাবে অনুবাদ হবে। চাইলে এডিট করতে পারবেন।',
           },
           en: {
             appTitle: 'My Shopping',
@@ -672,6 +677,11 @@
             cloudSyncing: 'Syncing...',
             cloudOffline: 'Offline - Connect internet to sync',
             cloudError: 'Sync error - Saved locally',
+            translatingStatus: 'Translating...',
+            autoTranslatedStatus: 'Auto-translated ✓',
+            autoTranslateOfflineFallback: 'Offline - copied source text',
+            autoTranslateErrorFallback: 'Could not translate - copied source text',
+            autoTranslateHint: 'Type in either language to auto-translate the other. You can edit anytime.',
           },
         };
 
@@ -1641,6 +1651,250 @@
           renderToastOnly();
         }
 
+        // =====================================================================
+        // 5c. Auto-Translation (Bengali <-> English via MyMemory API)
+        // =====================================================================
+        const BILINGUAL_FIELD_PAIRS = [
+          { key: 'entry-name', bnId: 'entry-name-bn', enId: 'entry-name-en', statusId: 'status-entry-name' },
+          { key: 'app-desc', bnId: 'app-desc-bn', enId: 'app-desc-en', statusId: 'status-app-desc' },
+          { key: 'app-credit-label', bnId: 'app-credit-label-bn', enId: 'app-credit-label-en', statusId: 'status-app-credit-label' },
+          { key: 'app-dev-name', bnId: 'app-dev-name-bn', enId: 'app-dev-name-en', statusId: 'status-app-dev-name' },
+          { key: 'quote-text', bnId: 'quote-text-bn', enId: 'quote-text-en', statusId: 'status-quote-text' },
+          { key: 'quote-ref', bnId: 'quote-ref-bn', enId: 'quote-ref-en', statusId: 'status-quote-ref' },
+        ];
+
+        const translationCache = new Map();
+        const autoTranslateTimers = {};
+        const autoTranslateReqSeq = {};
+        const autoTranslateLastKey = {};
+        const autoTranslateFieldState = {};
+        let lastRenderedModalSignature = '';
+
+        function findBilingualPairByFieldId(fieldId) {
+          for (let i = 0; i < BILINGUAL_FIELD_PAIRS.length; i++) {
+            const p = BILINGUAL_FIELD_PAIRS[i];
+            if (p.bnId === fieldId) return { pair: p, side: 'bn' };
+            if (p.enId === fieldId) return { pair: p, side: 'en' };
+          }
+          return null;
+        }
+
+        function getFieldAutoState(fieldId) {
+          if (!autoTranslateFieldState[fieldId]) {
+            autoTranslateFieldState[fieldId] = { manuallyEdited: false, lastAutoFilled: null };
+          }
+          return autoTranslateFieldState[fieldId];
+        }
+
+        function resetAutoTranslateState() {
+          Object.keys(autoTranslateTimers).forEach((k) => {
+            clearTimeout(autoTranslateTimers[k]);
+            delete autoTranslateTimers[k];
+          });
+          Object.keys(autoTranslateReqSeq).forEach((k) => {
+            autoTranslateReqSeq[k] = (autoTranslateReqSeq[k] || 0) + 1;
+          });
+          Object.keys(autoTranslateLastKey).forEach((k) => delete autoTranslateLastKey[k]);
+          Object.keys(autoTranslateFieldState).forEach((k) => delete autoTranslateFieldState[k]);
+        }
+
+        function setTranslateStatus(statusId, mode) {
+          const el = document.getElementById(statusId);
+          if (!el) return;
+          const t = TRANSLATIONS[state.language];
+          if (!mode) {
+            el.textContent = '';
+            el.className = 'hidden';
+            return;
+          }
+          if (mode === 'loading') {
+            el.textContent = t.translatingStatus;
+            el.className = 'inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 animate-pulse';
+          } else if (mode === 'done') {
+            el.textContent = t.autoTranslatedStatus;
+            el.className = 'inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700';
+          } else if (mode === 'offline') {
+            el.textContent = t.autoTranslateOfflineFallback;
+            el.className = 'inline-flex items-center gap-1 text-[11px] font-medium text-amber-700';
+          } else if (mode === 'error') {
+            el.textContent = t.autoTranslateErrorFallback;
+            el.className = 'inline-flex items-center gap-1 text-[11px] font-medium text-amber-700';
+          }
+        }
+
+        function decodeHtmlEntities(str) {
+          if (!str || str.indexOf('&') === -1) return str;
+          const ta = document.createElement('textarea');
+          ta.innerHTML = str;
+          return ta.value;
+        }
+
+        function splitTextForTranslation(text, maxLen) {
+          if (text.length <= maxLen) return [text];
+          const parts = [];
+          const sentences = text.split(/(?<=[।.!?;\n])\s*/);
+          let buf = '';
+          for (let i = 0; i < sentences.length; i++) {
+            const s = sentences[i];
+            if (!s) continue;
+            if ((buf + (buf ? ' ' : '') + s).length <= maxLen) {
+              buf = buf ? `${buf} ${s}` : s;
+            } else {
+              if (buf) parts.push(buf);
+              if (s.length <= maxLen) {
+                buf = s;
+              } else {
+                const words = s.split(/\s+/);
+                let wbuf = '';
+                for (let j = 0; j < words.length; j++) {
+                  const w = words[j];
+                  if ((wbuf + (wbuf ? ' ' : '') + w).length <= maxLen) {
+                    wbuf = wbuf ? `${wbuf} ${w}` : w;
+                  } else {
+                    if (wbuf) parts.push(wbuf);
+                    wbuf = w;
+                  }
+                }
+                buf = wbuf;
+              }
+            }
+          }
+          if (buf) parts.push(buf);
+          return parts.length > 0 ? parts : [text];
+        }
+
+        async function fetchMyMemoryChunk(chunk, sourceLang, targetLang) {
+          const cacheKey = `${sourceLang}|${targetLang}|${chunk}`;
+          if (translationCache.has(cacheKey)) {
+            return translationCache.get(cacheKey);
+          }
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 6500);
+          try {
+            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=${sourceLang}|${targetLang}`;
+            const resp = await fetch(url, { signal: controller.signal });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const data = await resp.json();
+            const raw = data && data.responseData && typeof data.responseData.translatedText === 'string'
+              ? data.responseData.translatedText.trim()
+              : '';
+            if (!raw || raw.toUpperCase().includes('MYMEMORY WARNING') || raw.toUpperCase().includes('INVALID LANGUAGE PAIR')) {
+              throw new Error('Invalid translation response');
+            }
+            const decoded = decodeHtmlEntities(raw);
+            translationCache.set(cacheKey, decoded);
+            return decoded;
+          } finally {
+            clearTimeout(timeoutId);
+          }
+        }
+
+        function isTargetEligibleForAutoTranslate(targetEl, targetId) {
+          if (!targetEl) return false;
+          const targetVal = targetEl.value.trim();
+          const tState = getFieldAutoState(targetId);
+          if (targetVal === '') return true;
+          return !tState.manuallyEdited && tState.lastAutoFilled !== null && targetEl.value === tState.lastAutoFilled;
+        }
+
+        async function runAutoTranslate(pair, sourceSide) {
+          const sourceId = sourceSide === 'bn' ? pair.bnId : pair.enId;
+          const targetId = sourceSide === 'bn' ? pair.enId : pair.bnId;
+          const targetLang = sourceSide === 'bn' ? 'en' : 'bn';
+          const sourceEl = document.getElementById(sourceId);
+          const targetEl = document.getElementById(targetId);
+          if (!sourceEl || !targetEl) return;
+
+          const text = sourceEl.value.trim();
+          if (!text) return;
+          if (!isTargetEligibleForAutoTranslate(targetEl, targetId)) return;
+
+          const reqKey = `${sourceSide}|${text}`;
+          if (autoTranslateLastKey[pair.key] === reqKey && targetEl.value.trim() !== '') {
+            return;
+          }
+
+          const seq = (autoTranslateReqSeq[pair.key] || 0) + 1;
+          autoTranslateReqSeq[pair.key] = seq;
+
+          if (!navigator.onLine) {
+            if (!isTargetEligibleForAutoTranslate(targetEl, targetId)) return;
+            targetEl.value = text;
+            const tState = getFieldAutoState(targetId);
+            tState.lastAutoFilled = text;
+            tState.manuallyEdited = false;
+            autoTranslateLastKey[pair.key] = reqKey;
+            setTranslateStatus(pair.statusId, 'offline');
+            return;
+          }
+
+          setTranslateStatus(pair.statusId, 'loading');
+
+          try {
+            const chunks = splitTextForTranslation(text, 220);
+            const translatedParts = [];
+            for (let i = 0; i < chunks.length; i++) {
+              const part = await fetchMyMemoryChunk(chunks[i], sourceSide, targetLang);
+              translatedParts.push(part);
+              if (autoTranslateReqSeq[pair.key] !== seq) return;
+            }
+            const translated = translatedParts.join(' ').trim();
+            if (!translated) throw new Error('Empty translation');
+
+            const freshTargetEl = document.getElementById(targetId);
+            if (!freshTargetEl || !isTargetEligibleForAutoTranslate(freshTargetEl, targetId)) {
+              setTranslateStatus(pair.statusId, '');
+              return;
+            }
+            freshTargetEl.value = translated;
+            const tState = getFieldAutoState(targetId);
+            tState.lastAutoFilled = translated;
+            tState.manuallyEdited = false;
+            autoTranslateLastKey[pair.key] = reqKey;
+            setTranslateStatus(pair.statusId, 'done');
+          } catch {
+            if (autoTranslateReqSeq[pair.key] !== seq) return;
+            const freshTargetEl = document.getElementById(targetId);
+            if (!freshTargetEl || !isTargetEligibleForAutoTranslate(freshTargetEl, targetId)) {
+              setTranslateStatus(pair.statusId, '');
+              return;
+            }
+            freshTargetEl.value = text;
+            const tState = getFieldAutoState(targetId);
+            tState.lastAutoFilled = text;
+            tState.manuallyEdited = false;
+            autoTranslateLastKey[pair.key] = reqKey;
+            setTranslateStatus(pair.statusId, navigator.onLine ? 'error' : 'offline');
+          }
+        }
+
+        function scheduleAutoTranslate(fieldId, immediate) {
+          const match = findBilingualPairByFieldId(fieldId);
+          if (!match) return;
+          const { pair, side } = match;
+          const sourceEl = document.getElementById(fieldId);
+          const targetId = side === 'bn' ? pair.enId : pair.bnId;
+          const targetEl = document.getElementById(targetId);
+          if (!sourceEl || !targetEl) return;
+
+          if (autoTranslateTimers[pair.key]) {
+            clearTimeout(autoTranslateTimers[pair.key]);
+            delete autoTranslateTimers[pair.key];
+          }
+
+          if (sourceEl.value.trim() === '') return;
+          if (!isTargetEligibleForAutoTranslate(targetEl, targetId)) return;
+
+          if (immediate) {
+            runAutoTranslate(pair, side);
+          } else {
+            autoTranslateTimers[pair.key] = setTimeout(() => {
+              delete autoTranslateTimers[pair.key];
+              runAutoTranslate(pair, side);
+            }, 500);
+          }
+        }
+
         function syncDocumentMeta() {
           const t = TRANSLATIONS[state.language];
           document.documentElement.lang = state.language;
@@ -2420,14 +2674,17 @@
                   </div>
                   <form id="entry-modal-form" class="space-y-4">
                     <div>
-                      <label for="entry-name-bn" class="block text-sm font-semibold text-slate-700 mb-1.5">${escapeHtml(t.nameBnLabel)}</label>
+                      <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <label for="entry-name-bn" class="block text-sm font-semibold text-slate-700">${escapeHtml(t.nameBnLabel)}</label>
+                        <span id="status-entry-name" class="hidden" aria-live="polite"></span>
+                      </div>
                       <input id="entry-name-bn" type="text" value="${escapeHtml(initBn)}" placeholder="${escapeHtml(t.nameBnPlaceholder)}" ${state.language === 'bn' ? 'autofocus' : ''} class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600 focus:border-emerald-600" />
                     </div>
                     <div>
                       <label for="entry-name-en" class="block text-sm font-semibold text-slate-700 mb-1.5">${escapeHtml(t.nameEnLabel)}</label>
                       <input id="entry-name-en" type="text" value="${escapeHtml(initEn)}" placeholder="${escapeHtml(t.nameEnPlaceholder)}" ${state.language === 'en' ? 'autofocus' : ''} class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600 focus:border-emerald-600" />
                     </div>
-                    <p class="text-xs text-slate-500 leading-relaxed">${escapeHtml(t.singleNameHint)}</p>
+                    <p class="text-xs text-slate-500 leading-relaxed">${escapeHtml(t.autoTranslateHint)}</p>
                     <p id="modal-form-error" class="text-sm font-medium text-rose-600 ${state.modalError ? '' : 'hidden'}" role="alert">${escapeHtml(state.modalError)}</p>
                     <div class="flex items-center justify-end gap-2.5 pt-2 pb-safe">
                       <button type="button" data-action="close-modal" class="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">${escapeHtml(t.cancelButton)}</button>
@@ -2604,25 +2861,37 @@
                   </div>
                   <form id="edit-app-info-form" class="flex-1 overflow-y-auto space-y-3.5 pr-1">
                     <div>
-                      <label for="app-desc-bn" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.appDescBnLabel)}</label>
+                      <div class="flex items-center justify-between gap-2 mb-1">
+                        <label for="app-desc-bn" class="block text-sm font-semibold text-slate-700">${escapeHtml(t.appDescBnLabel)}</label>
+                        <span id="status-app-desc" class="hidden" aria-live="polite"></span>
+                      </div>
                       <input id="app-desc-bn" type="text" value="${escapeHtml(state.appInfo.descBn)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-900 focus:outline-2 focus:outline-emerald-600" />
                     </div>
                     <div>
                       <label for="app-desc-en" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.appDescEnLabel)}</label>
                       <input id="app-desc-en" type="text" value="${escapeHtml(state.appInfo.descEn)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-900 focus:outline-2 focus:outline-emerald-600" />
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label for="app-credit-label-bn" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.creditLabelBnField)}</label>
-                        <input id="app-credit-label-bn" type="text" value="${escapeHtml(state.appInfo.creditLabelBn)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-900 focus:outline-2 focus:outline-emerald-600" />
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-xs font-medium text-slate-500">${escapeHtml(t.autoTranslateHint)}</span>
+                        <span id="status-app-credit-label" class="hidden" aria-live="polite"></span>
                       </div>
-                      <div>
-                        <label for="app-credit-label-en" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.creditLabelEnField)}</label>
-                        <input id="app-credit-label-en" type="text" value="${escapeHtml(state.appInfo.creditLabelEn)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-900 focus:outline-2 focus:outline-emerald-600" />
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label for="app-credit-label-bn" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.creditLabelBnField)}</label>
+                          <input id="app-credit-label-bn" type="text" value="${escapeHtml(state.appInfo.creditLabelBn)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-900 focus:outline-2 focus:outline-emerald-600" />
+                        </div>
+                        <div>
+                          <label for="app-credit-label-en" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.creditLabelEnField)}</label>
+                          <input id="app-credit-label-en" type="text" value="${escapeHtml(state.appInfo.creditLabelEn)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-900 focus:outline-2 focus:outline-emerald-600" />
+                        </div>
                       </div>
                     </div>
                     <div>
-                      <label for="app-dev-name-bn" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.developerNameBnField)}</label>
+                      <div class="flex items-center justify-between gap-2 mb-1">
+                        <label for="app-dev-name-bn" class="block text-sm font-semibold text-slate-700">${escapeHtml(t.developerNameBnField)}</label>
+                        <span id="status-app-dev-name" class="hidden" aria-live="polite"></span>
+                      </div>
                       <input id="app-dev-name-bn" type="text" value="${escapeHtml(state.appInfo.developerNameBn)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-900 focus:outline-2 focus:outline-emerald-600" />
                     </div>
                     <div>
@@ -2674,21 +2943,30 @@
                       ? `
                       <form id="quote-form" class="flex-1 overflow-y-auto space-y-3.5 pr-1">
                         <div>
-                          <label for="quote-text-bn" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.quoteTextBnLabel)}</label>
+                          <div class="flex items-center justify-between gap-2 mb-1">
+                            <label for="quote-text-bn" class="block text-sm font-semibold text-slate-700">${escapeHtml(t.quoteTextBnLabel)}</label>
+                            <span id="status-quote-text" class="hidden" aria-live="polite"></span>
+                          </div>
                           <textarea id="quote-text-bn" rows="2" placeholder="${escapeHtml(t.quoteTextBnPlaceholder)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600">${escapeHtml(editingQuote ? editingQuote.textBn : '')}</textarea>
                         </div>
                         <div>
                           <label for="quote-text-en" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.quoteTextEnLabel)}</label>
                           <textarea id="quote-text-en" rows="2" placeholder="${escapeHtml(t.quoteTextEnPlaceholder)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600">${escapeHtml(editingQuote ? editingQuote.textEn : '')}</textarea>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div>
-                            <label for="quote-ref-bn" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.quoteRefBnLabel)}</label>
-                            <input id="quote-ref-bn" type="text" value="${escapeHtml(editingQuote ? editingQuote.refBn : '')}" placeholder="${escapeHtml(t.quoteRefBnPlaceholder)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600" />
+                        <div>
+                          <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-xs font-medium text-slate-500">${escapeHtml(t.autoTranslateHint)}</span>
+                            <span id="status-quote-ref" class="hidden" aria-live="polite"></span>
                           </div>
-                          <div>
-                            <label for="quote-ref-en" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.quoteRefEnLabel)}</label>
-                            <input id="quote-ref-en" type="text" value="${escapeHtml(editingQuote ? editingQuote.refEn : '')}" placeholder="${escapeHtml(t.quoteRefEnPlaceholder)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600" />
+                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                              <label for="quote-ref-bn" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.quoteRefBnLabel)}</label>
+                              <input id="quote-ref-bn" type="text" value="${escapeHtml(editingQuote ? editingQuote.refBn : '')}" placeholder="${escapeHtml(t.quoteRefBnPlaceholder)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600" />
+                            </div>
+                            <div>
+                              <label for="quote-ref-en" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.quoteRefEnLabel)}</label>
+                              <input id="quote-ref-en" type="text" value="${escapeHtml(editingQuote ? editingQuote.refEn : '')}" placeholder="${escapeHtml(t.quoteRefEnPlaceholder)}" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600" />
+                            </div>
                           </div>
                         </div>
                         <p id="modal-form-error" class="text-sm font-medium text-rose-600 ${state.modalError ? '' : 'hidden'}" role="alert">${escapeHtml(state.modalError)}</p>
@@ -2764,6 +3042,15 @@
 
         function render() {
           syncDocumentMeta();
+          const modalSig = `${state.activeModal || ''}|${
+            state.entryTarget
+              ? `${state.entryTarget.type}:${state.entryTarget.catId || ''}:${state.entryTarget.itemId || ''}:${state.entryTarget.subId || ''}`
+              : ''
+          }|${state.quoteFormOpen ? '1' : '0'}|${state.editingQuoteId || ''}`;
+          if (modalSig !== lastRenderedModalSignature) {
+            lastRenderedModalSignature = modalSig;
+            resetAutoTranslateState();
+          }
           const totalSelected = countTotalChecked(state.categories);
           const root = document.getElementById('app');
           if (!root) return;
@@ -3212,12 +3499,42 @@
             errEl.classList.add('hidden');
             errEl.textContent = '';
           }
+
+          // Handle bilingual auto-translation (Bengali <-> English)
+          if (targetEl && targetEl.id) {
+            const match = findBilingualPairByFieldId(targetEl.id);
+            if (match) {
+              const { pair } = match;
+              const fState = getFieldAutoState(targetEl.id);
+              const val = targetEl.value;
+              if (val.trim() === '') {
+                fState.manuallyEdited = false;
+                fState.lastAutoFilled = null;
+                if (autoTranslateTimers[pair.key]) {
+                  clearTimeout(autoTranslateTimers[pair.key]);
+                  delete autoTranslateTimers[pair.key];
+                }
+                setTranslateStatus(pair.statusId, '');
+              } else {
+                if (val !== fState.lastAutoFilled) {
+                  fState.manuallyEdited = true;
+                  setTranslateStatus(pair.statusId, '');
+                }
+                scheduleAutoTranslate(targetEl.id, false);
+              }
+            }
+          }
         });
 
-        // Apply any deferred cloud snapshot update once user finishes typing in an amount field
+        // Apply deferred cloud snapshot updates & run immediate auto-translate on blur
         rootEl.addEventListener('focusout', (e) => {
-          if (e.target && e.target.matches && e.target.matches('[data-amount-input="true"]')) {
+          const targetEl = e.target;
+          if (!targetEl) return;
+          if (targetEl.matches && targetEl.matches('[data-amount-input="true"]')) {
             setTimeout(flushPendingRemoteRenderIfSafe, 150);
+          }
+          if (targetEl.id && findBilingualPairByFieldId(targetEl.id)) {
+            scheduleAutoTranslate(targetEl.id, true);
           }
         });
 
