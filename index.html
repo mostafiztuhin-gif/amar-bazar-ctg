@@ -584,6 +584,7 @@
             userGuidePlaceholderEn: 'ইংরেজিতে নির্দেশিকা বা বুলেট পয়েন্ট লিখুন...',
             moveUpLabel: 'উপরে নিন',
             moveDownLabel: 'নিচে নিন',
+            translateUserGuideButton: 'বাংলা → English অনুবাদ করুন',
           },
           en: {
             appTitle: 'My Shopping',
@@ -698,6 +699,7 @@
             userGuidePlaceholderEn: 'Write English instructions or bullet points (one per line)...',
             moveUpLabel: 'Move Up',
             moveDownLabel: 'Move Down',
+            translateUserGuideButton: 'Translate to English',
           },
         };
 
@@ -1760,30 +1762,53 @@
           return ta.value;
         }
 
-        function splitTextForTranslation(text, maxLen) {
-          if (text.length <= maxLen) return [text];
+        const utf8Encoder = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+
+        function utf8ByteLength(str) {
+          if (!str) return 0;
+          return utf8Encoder ? utf8Encoder.encode(str).length : unescape(encodeURIComponent(str)).length;
+        }
+
+        function splitTextForTranslation(text, maxBytes = 400) {
+          if (utf8ByteLength(text) <= maxBytes) return [text];
           const parts = [];
-          const sentences = text.split(/(?<=[।.!?;\n])\s*/);
+          const sentences = text.split(/(?<=[।.!?;])\s+/);
           let buf = '';
           for (let i = 0; i < sentences.length; i++) {
             const s = sentences[i];
             if (!s) continue;
-            if ((buf + (buf ? ' ' : '') + s).length <= maxLen) {
-              buf = buf ? `${buf} ${s}` : s;
+            const candidate = buf ? `${buf} ${s}` : s;
+            if (utf8ByteLength(candidate) <= maxBytes) {
+              buf = candidate;
             } else {
               if (buf) parts.push(buf);
-              if (s.length <= maxLen) {
+              if (utf8ByteLength(s) <= maxBytes) {
                 buf = s;
               } else {
                 const words = s.split(/\s+/);
                 let wbuf = '';
                 for (let j = 0; j < words.length; j++) {
                   const w = words[j];
-                  if ((wbuf + (wbuf ? ' ' : '') + w).length <= maxLen) {
-                    wbuf = wbuf ? `${wbuf} ${w}` : w;
+                  const wCandidate = wbuf ? `${wbuf} ${w}` : w;
+                  if (utf8ByteLength(wCandidate) <= maxBytes) {
+                    wbuf = wCandidate;
                   } else {
                     if (wbuf) parts.push(wbuf);
-                    wbuf = w;
+                    if (utf8ByteLength(w) <= maxBytes) {
+                      wbuf = w;
+                    } else {
+                      // Split overly long unbroken token safely by code points
+                      let sliceBuf = '';
+                      for (const ch of w) {
+                        if (utf8ByteLength(sliceBuf + ch) > maxBytes) {
+                          if (sliceBuf) parts.push(sliceBuf);
+                          sliceBuf = ch;
+                        } else {
+                          sliceBuf += ch;
+                        }
+                      }
+                      wbuf = sliceBuf;
+                    }
                   }
                 }
                 buf = wbuf;
@@ -1792,6 +1817,53 @@
           }
           if (buf) parts.push(buf);
           return parts.length > 0 ? parts : [text];
+        }
+
+        async function translateMultilineText(text, sourceLang, targetLang, isCancelled) {
+          const lines = text.split(/\r?\n/);
+          const outLines = [];
+          let translatedCount = 0;
+          let failedCount = 0;
+          const prefixRe = /^(\s*(?:[•*\-–—]+|[0-9০-৯]+[.)])\s+)/;
+
+          for (let li = 0; li < lines.length; li++) {
+            if (isCancelled()) return null;
+            const rawLine = lines[li];
+            if (!rawLine.trim()) {
+              outLines.push('');
+              continue;
+            }
+            const prefixMatch = rawLine.match(prefixRe);
+            const prefix = prefixMatch ? prefixMatch[1] : '';
+            const leadingWs = prefix ? '' : (rawLine.match(/^\s*/)?.[0] || '');
+            const body = rawLine.slice(prefix.length + leadingWs.length).trim();
+            if (!body) {
+              outLines.push(rawLine);
+              continue;
+            }
+            const chunks = splitTextForTranslation(body, 400);
+            const translatedChunks = [];
+            let lineFailed = false;
+            for (let ci = 0; ci < chunks.length; ci++) {
+              if (isCancelled()) return null;
+              try {
+                const part = await fetchMyMemoryChunk(chunks[ci], sourceLang, targetLang);
+                translatedChunks.push(part);
+              } catch {
+                lineFailed = true;
+                translatedChunks.push(chunks[ci]);
+              }
+            }
+            if (lineFailed) failedCount++;
+            else translatedCount++;
+            outLines.push(`${leadingWs}${prefix}${translatedChunks.join(' ').trim()}`);
+          }
+
+          return {
+            text: outLines.join('\n'),
+            translatedCount,
+            failedCount,
+          };
         }
 
         async function fetchMyMemoryChunk(chunk, sourceLang, targetLang) {
@@ -1828,7 +1900,7 @@
           return !tState.manuallyEdited && tState.lastAutoFilled !== null && targetEl.value === tState.lastAutoFilled;
         }
 
-        async function runAutoTranslate(pair, sourceSide) {
+        async function runAutoTranslate(pair, sourceSide, force = false) {
           const sourceId = sourceSide === 'bn' ? pair.bnId : pair.enId;
           const targetId = sourceSide === 'bn' ? pair.enId : pair.bnId;
           const targetLang = sourceSide === 'bn' ? 'en' : 'bn';
@@ -1838,42 +1910,59 @@
 
           const text = sourceEl.value.trim();
           if (!text) return;
-          if (!isTargetEligibleForAutoTranslate(targetEl, targetId)) return;
+          if (!force && !isTargetEligibleForAutoTranslate(targetEl, targetId)) return;
 
           const reqKey = `${sourceSide}|${text}`;
-          if (autoTranslateLastKey[pair.key] === reqKey && targetEl.value.trim() !== '') {
+          if (!force && autoTranslateLastKey[pair.key] === reqKey && targetEl.value.trim() !== '') {
             return;
+          }
+
+          if (autoTranslateTimers[pair.key]) {
+            clearTimeout(autoTranslateTimers[pair.key]);
+            delete autoTranslateTimers[pair.key];
           }
 
           const seq = (autoTranslateReqSeq[pair.key] || 0) + 1;
           autoTranslateReqSeq[pair.key] = seq;
 
+          const forceBtn = pair.key === 'app-user-guide'
+            ? document.querySelector('[data-action="force-translate-user-guide"]')
+            : null;
+          if (forceBtn) forceBtn.disabled = true;
+
           if (!navigator.onLine) {
-            if (!isTargetEligibleForAutoTranslate(targetEl, targetId)) return;
+            if (!force && !isTargetEligibleForAutoTranslate(targetEl, targetId)) {
+              if (forceBtn) forceBtn.disabled = false;
+              return;
+            }
             targetEl.value = text;
             const tState = getFieldAutoState(targetId);
             tState.lastAutoFilled = text;
             tState.manuallyEdited = false;
             autoTranslateLastKey[pair.key] = reqKey;
             setTranslateStatus(pair.statusId, 'offline');
+            if (forceBtn) forceBtn.disabled = false;
             return;
           }
 
           setTranslateStatus(pair.statusId, 'loading');
 
           try {
-            const chunks = splitTextForTranslation(text, 220);
-            const translatedParts = [];
-            for (let i = 0; i < chunks.length; i++) {
-              const part = await fetchMyMemoryChunk(chunks[i], sourceSide, targetLang);
-              translatedParts.push(part);
-              if (autoTranslateReqSeq[pair.key] !== seq) return;
+            const result = await translateMultilineText(
+              text,
+              sourceSide,
+              targetLang,
+              () => autoTranslateReqSeq[pair.key] !== seq
+            );
+            if (!result) return;
+            if (result.translatedCount === 0 && result.failedCount > 0) {
+              throw new Error('All lines failed');
             }
-            const translated = translatedParts.join(' ').trim();
+            const translated = result.text.trim();
             if (!translated) throw new Error('Empty translation');
 
             const freshTargetEl = document.getElementById(targetId);
-            if (!freshTargetEl || !isTargetEligibleForAutoTranslate(freshTargetEl, targetId)) {
+            if (!freshTargetEl || (!force && !isTargetEligibleForAutoTranslate(freshTargetEl, targetId))) {
               setTranslateStatus(pair.statusId, '');
               return;
             }
@@ -1882,11 +1971,11 @@
             tState.lastAutoFilled = translated;
             tState.manuallyEdited = false;
             autoTranslateLastKey[pair.key] = reqKey;
-            setTranslateStatus(pair.statusId, 'done');
+            setTranslateStatus(pair.statusId, result.failedCount > 0 ? 'error' : 'done');
           } catch {
             if (autoTranslateReqSeq[pair.key] !== seq) return;
             const freshTargetEl = document.getElementById(targetId);
-            if (!freshTargetEl || !isTargetEligibleForAutoTranslate(freshTargetEl, targetId)) {
+            if (!freshTargetEl || (!force && !isTargetEligibleForAutoTranslate(freshTargetEl, targetId))) {
               setTranslateStatus(pair.statusId, '');
               return;
             }
@@ -1896,6 +1985,13 @@
             tState.manuallyEdited = false;
             autoTranslateLastKey[pair.key] = reqKey;
             setTranslateStatus(pair.statusId, navigator.onLine ? 'error' : 'offline');
+          } finally {
+            const freshForceBtn = pair.key === 'app-user-guide'
+              ? document.querySelector('[data-action="force-translate-user-guide"]')
+              : null;
+            if (freshForceBtn && autoTranslateReqSeq[pair.key] === seq) {
+              freshForceBtn.disabled = false;
+            }
           }
         }
 
@@ -3047,7 +3143,16 @@
                       <textarea id="app-user-guide-bn" rows="3" placeholder="${escapeHtml(t.userGuidePlaceholderBn)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600">${escapeHtml(state.appInfo.userGuideBn)}</textarea>
                     </div>
                     <div>
-                      <label for="app-user-guide-en" class="block text-sm font-semibold text-slate-700 mb-1">${escapeHtml(t.userGuideEnLabel)}</label>
+                      <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <label for="app-user-guide-en" class="block text-sm font-semibold text-slate-700">${escapeHtml(t.userGuideEnLabel)}</label>
+                        <button
+                          type="button"
+                          data-action="force-translate-user-guide"
+                          class="inline-flex items-center gap-1 min-h-[30px] px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 active:bg-emerald-200/70 disabled:opacity-50 disabled:cursor-wait transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          <span>${escapeHtml(t.translateUserGuideButton)}</span>
+                        </button>
+                      </div>
                       <textarea id="app-user-guide-en" rows="3" placeholder="${escapeHtml(t.userGuidePlaceholderEn)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600">${escapeHtml(state.appInfo.userGuideEn)}</textarea>
                     </div>
                     <div>
@@ -3359,6 +3464,14 @@
               state.modalError = '';
               render();
               break;
+
+            case 'force-translate-user-guide': {
+              const pair = BILINGUAL_FIELD_PAIRS.find((p) => p.key === 'app-user-guide');
+              if (pair) {
+                runAutoTranslate(pair, 'bn', true);
+              }
+              break;
+            }
 
             case 'open-manage-quotes':
               state.activeModal = 'quotes';
