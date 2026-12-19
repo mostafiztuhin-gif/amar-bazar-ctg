@@ -2251,9 +2251,12 @@
                     data-action="open-info"
                     aria-label="${escapeHtml(t.infoButtonLabel)}"
                     title="${escapeHtml(t.infoButtonLabel)}"
-                    class="w-9 h-9 sm:w-11 sm:h-11 rounded-full border border-slate-200 bg-white text-slate-600 hover:text-emerald-700 hover:border-emerald-200 hover:bg-emerald-50 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                    class="w-9 h-9 sm:w-11 sm:h-11 rounded-full border-2 border-emerald-700 bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-800 shadow-xs ring-2 ring-emerald-100 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                   >
-                    ${iconSvg('info', 'w-4 h-4 sm:w-[18px] sm:h-[18px]')}
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true">
+                      <line x1="12" y1="11" x2="12" y2="17" />
+                      <circle cx="12" cy="7" r="1.25" fill="currentColor" stroke="none" />
+                    </svg>
                   </button>
                 </div>
               </div>
