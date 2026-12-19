@@ -205,12 +205,12 @@
         function registerInlineServiceWorker() {
           if (!('serviceWorker' in navigator)) return;
           const swCode = `
-            const CACHE_NAME = 'amar-bazar-singlefile-v2';
+            const CACHE_NAME = 'amar-bazar-singlefile-v3';
             const PRECACHE_URLS = [
               self.location.origin + '/',
               'https://cdn.tailwindcss.com',
-              'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js',
-              'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js'
+              'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js',
+              'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'
             ];
 
             self.addEventListener('install', (event) => {
@@ -1368,6 +1368,7 @@
           isAdminMode: false,
           isOnline: initialOnline,
           cloudSyncStatus: initialOnline ? 'syncing' : 'offline', // 'synced' | 'syncing' | 'offline' | 'error'
+          cloudErrorMessage: '',
           pendingCloudPush: initialData.pendingCloudPush,
           pendingRemoteRender: false,
           deferredPrompt: null,
@@ -1398,7 +1399,19 @@
         // =====================================================================
         let unsubscribeMasterSnapshot = null;
 
+        function formatFirebaseErrorMessage(error) {
+          if (!error) return '';
+          const code = error && error.code ? String(error.code) : '';
+          const message = error && error.message ? String(error.message) : String(error);
+          if (code && message && !message.includes(code)) {
+            return `${code}: ${message}`;
+          }
+          return message || code;
+        }
+
         function handleFirestoreError(error, operationType, path) {
+          const formatted = formatFirebaseErrorMessage(error);
+          state.cloudErrorMessage = formatted;
           console.error(
             'Firestore Error:',
             JSON.stringify({
@@ -1428,8 +1441,8 @@
           }
           if (state.cloudSyncStatus === 'error') {
             return {
-              text: t.cloudError,
-              cls: 'bg-rose-50 text-rose-700 border-rose-200 cursor-pointer hover:bg-rose-100',
+              text: state.cloudErrorMessage || t.cloudError,
+              cls: 'bg-rose-50 text-rose-700 border-rose-300 cursor-pointer hover:bg-rose-100 whitespace-normal break-words text-left max-w-full',
               retryable: true,
             };
           }
@@ -1445,7 +1458,7 @@
           if (!badgeEl) return;
           const meta = getCloudStatusMeta();
           badgeEl.textContent = meta.text;
-          badgeEl.className = `inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold whitespace-nowrap ${meta.cls}`;
+          badgeEl.className = `inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold ${meta.retryable ? 'whitespace-normal break-words text-left max-w-full' : 'whitespace-nowrap'} ${meta.cls}`;
           badgeEl.disabled = !meta.retryable;
         }
 
@@ -1504,6 +1517,7 @@
             await fb.setDoc(fb.masterDocRef, payload, { merge: true });
             state.pendingCloudPush = false;
             savePendingCloudPushFlag();
+            state.cloudErrorMessage = '';
             state.cloudSyncStatus = 'synced';
             updateAdminSyncBadgeOnly();
           } catch (error) {
@@ -1587,6 +1601,7 @@
                   pushMasterDataToCloud();
                   return;
                 }
+                state.cloudErrorMessage = '';
                 state.cloudSyncStatus = 'synced';
                 if (snapshot && snapshot.exists()) {
                   applyRemoteMasterSnapshot(snapshot.data());
@@ -1874,7 +1889,7 @@
                         </span>
                         ${(() => {
                           const meta = getCloudStatusMeta();
-                          return `<button id="admin-cloud-status" type="button" data-action="retry-cloud-sync" ${meta.retryable ? '' : 'disabled'} class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold whitespace-nowrap ${meta.cls}">${escapeHtml(meta.text)}</button>`;
+                          return `<button id="admin-cloud-status" type="button" data-action="retry-cloud-sync" ${meta.retryable ? '' : 'disabled'} class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold ${meta.retryable ? 'whitespace-normal break-words text-left max-w-full' : 'whitespace-nowrap'} ${meta.cls}">${escapeHtml(meta.text)}</button>`;
                         })()}
                       </div>
 
@@ -3414,6 +3429,12 @@
               state.modalError = '';
               state.pendingRemoteRender = false;
               render();
+              if (state.isOnline) {
+                if (state.pendingCloudPush) {
+                  pushMasterDataToCloud();
+                }
+                startFirestoreListener();
+              }
             } else {
               state.modalError = t.adminPinWrongError;
               const errEl = document.getElementById('modal-form-error');
@@ -3566,7 +3587,9 @@
             startFirestoreListener();
           }
         });
-        window.addEventListener('amar-bazar-firebase-error', () => {
+        window.addEventListener('amar-bazar-firebase-error', (e) => {
+          const detailErr = e && e.detail ? e.detail : null;
+          state.cloudErrorMessage = detailErr ? formatFirebaseErrorMessage(detailErr) : '';
           state.cloudSyncStatus = navigator.onLine ? 'error' : 'offline';
           updateAdminSyncBadgeOnly();
         });
@@ -3592,12 +3615,12 @@
     <!-- Firebase Modular SDK v10 via CDN (loads asynchronously without blocking offline first paint) -->
     <script type="module">
       const firebaseConfig = {
-        apiKey: "AIzaSyCGRCnGsjD60L_YLwI4zlr5x8f0",
+        apiKey: "AIzaSyCGRCnGsjD60L_YLwI4zlrN0y5wSVoNMUs",
         authDomain: "amar-bazar-5f9a4.firebaseapp.com",
         projectId: "amar-bazar-5f9a4",
         storageBucket: "amar-bazar-5f9a4.firebasestorage.app",
         messagingSenderId: "889579115465",
-        appId: "1:889579115465:web:8b0e8a6aa",
+        appId: "1:889579115465:web:8b0e8a6aa5bb83190d8e18",
         measurementId: "G-ZB4H2RN3QJ"
       };
 
@@ -3609,8 +3632,8 @@
         firebaseLoading = true;
         try {
           const [{ initializeApp }, { getFirestore, doc, onSnapshot, setDoc }] = await Promise.all([
-            import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
-            import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js'),
+            import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+            import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"),
           ]);
 
           const app = initializeApp(firebaseConfig);
@@ -3629,7 +3652,7 @@
           window.dispatchEvent(new Event('amar-bazar-firebase-ready'));
         } catch (err) {
           console.warn('Firebase CDN unavailable (running offline from localStorage):', err);
-          window.dispatchEvent(new Event('amar-bazar-firebase-error'));
+          window.dispatchEvent(new CustomEvent('amar-bazar-firebase-error', { detail: err }));
         } finally {
           firebaseLoading = false;
         }
