@@ -3093,17 +3093,17 @@
                     ${
                       displayUserGuide
                         ? `
-                        <div class="mt-4 rounded-xl bg-slate-50 border border-slate-200/90 px-4 py-3 text-left">
-                          <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800 mb-1.5">
-                            ${iconSvg('book-open', 'w-3.5 h-3.5 text-emerald-700 shrink-0')}
+                        <div class="mt-4 rounded-[12px] bg-[#fff8e1] border-l-4 border-[#f57c00] p-[14px] text-left">
+                          <div class="flex items-center gap-1.5 text-[13px] font-bold text-[#e65100] mb-1.5">
+                            ${iconSvg('book-open', 'w-3.5 h-3.5 text-[#f57c00] shrink-0')}
                             <span>${escapeHtml(t.userGuideTitle)}</span>
                           </div>
-                          <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed whitespace-pre-line break-words">${escapeHtml(displayUserGuide)}</p>
+                          <p class="text-xs sm:text-[13px] text-slate-800 leading-relaxed whitespace-pre-line break-words">${escapeHtml(displayUserGuide)}</p>
                         </div>
                       `
                         : ''
                     }
-                    <div class="mt-4 rounded-[12px] bg-[#e8f5e9] border-l-4 border-[#1b5e20] p-[14px] text-left">
+                    <div class="mt-3.5 rounded-[12px] bg-[#e8f5e9] border-l-4 border-[#1b5e20] p-[14px] text-left">
                       <h4 class="text-[13px] font-bold text-[#1b5e20] leading-snug">📲 ফোনে অ্যাপসটি ইনস্টল করার নিয়ম (অফলাইন ও অনলাইন):</h4>
                       <ol class="mt-2 space-y-1.5 text-xs sm:text-[13px] text-slate-800 leading-relaxed list-none pl-0">
                         <li>১. লিংকটি Google Chrome ব্রাউজারে ওপেন করুন।</li>
@@ -3115,9 +3115,9 @@
                     ${
                       displayCreditLabel || displayDeveloperName
                         ? `
-                        <div class="mt-4 rounded-xl bg-emerald-50 border border-emerald-200/90 px-4 py-3.5 text-center shadow-2xs">
-                          ${displayCreditLabel ? `<p class="text-xs font-medium text-emerald-800/75 leading-snug">${escapeHtml(displayCreditLabel)}</p>` : ''}
-                          ${displayDeveloperName ? `<p class="mt-1 text-base sm:text-lg font-bold text-emerald-950 leading-snug">${escapeHtml(displayDeveloperName)}</p>` : ''}
+                        <div class="mt-3.5 rounded-[12px] bg-[#e0f2f1] border-l-4 border-[#00695c] p-[14px] text-center">
+                          ${displayCreditLabel ? `<p class="text-xs font-medium text-[#00695c]/85 leading-snug">${escapeHtml(displayCreditLabel)}</p>` : ''}
+                          ${displayDeveloperName ? `<p class="mt-1 text-base sm:text-lg font-bold text-[#004d40] leading-snug">${escapeHtml(displayDeveloperName)}</p>` : ''}
                         </div>
                       `
                         : ''
