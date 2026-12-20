@@ -3082,11 +3082,11 @@
 
             return `
               <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="developer-info-title">
-                <div data-modal-panel="true" class="relative w-full max-w-sm max-h-[88vh] flex flex-col rounded-2xl bg-white p-6 shadow-xl border border-slate-200 text-center">
-                  <button type="button" data-action="close-modal" aria-label="${escapeHtml(t.closeButton)}" class="absolute top-3 right-3 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+                <div data-modal-panel="true" class="relative w-full max-w-sm max-h-[85vh] flex flex-col rounded-2xl bg-white p-5 sm:p-6 shadow-xl border border-slate-200 text-center">
+                  <button type="button" data-action="close-modal" aria-label="${escapeHtml(t.closeButton)}" class="absolute top-3 right-3 z-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
                     ${iconSvg('x', 'w-5 h-5')}
                   </button>
-                  <div class="flex-1 overflow-y-auto pr-0.5">
+                  <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-0.5">
                     <div class="flex justify-center mt-1 mb-3">${appLogoHtml('w-16 h-16', 'amarBazarInfoLogoBg')}</div>
                     <h3 id="developer-info-title" class="text-xl font-bold text-slate-900">${escapeHtml(t.appTitle)}</h3>
                     ${displayDesc ? `<p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(displayDesc)}</p>` : ''}
@@ -3103,6 +3103,15 @@
                       `
                         : ''
                     }
+                    <div class="mt-4 rounded-[12px] bg-[#e8f5e9] border-l-4 border-[#1b5e20] p-[14px] text-left">
+                      <h4 class="text-[13px] font-bold text-[#1b5e20] leading-snug">📲 ফোনে অ্যাপসটি ইনস্টল করার নিয়ম (অফলাইন ও অনলাইন):</h4>
+                      <ol class="mt-2 space-y-1.5 text-xs sm:text-[13px] text-slate-800 leading-relaxed list-none pl-0">
+                        <li>১. লিংকটি Google Chrome ব্রাউজারে ওপেন করুন।</li>
+                        <li>২. ব্রাউজারের উপরে ডানপাশে থ্রি-ডট (⋮) মেনুতে ট্যাপ করুন।</li>
+                        <li>৩. "Install app" (অথবা "Add to Home screen") অপশনে ক্লিক করে ইনস্টল করুন।</li>
+                      </ol>
+                      <p class="mt-2.5 text-[11.5px] sm:text-xs font-medium text-[#1b5e20]/90 leading-relaxed">(বিঃদ্রঃ একবার ইনস্টল করলে ইন্টারনেট ছাড়াও অফলাইন ও অনলাইন—উভয়ভাবেই ব্যবহার করতে পারবেন।)</p>
+                    </div>
                     ${
                       displayCreditLabel || displayDeveloperName
                         ? `
