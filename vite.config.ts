@@ -8,6 +8,42 @@ import {VitePWA} from 'vite-plugin-pwa';
 export default defineConfig(() => {
   return {
     plugins: [
+      {
+        name: 'disable-stale-pwa-dev-sw',
+        apply: 'serve',
+        enforce: 'pre',
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            const url = (req.url || '').split('?')[0];
+            if (url === '/@vite-plugin-pwa/pwa-entry-point-loaded') {
+              res.statusCode = 200;
+              res.setHeader('Content-Type', 'application/javascript');
+              res.setHeader('Cache-Control', 'no-store');
+              res.end('export default function registerDevSW() {}\n');
+              return;
+            }
+            if (url === '/dev-sw.js') {
+              res.statusCode = 200;
+              res.setHeader('Content-Type', 'application/javascript');
+              res.setHeader('Cache-Control', 'no-store');
+              res.end(
+                `self.addEventListener('install', () => self.skipWaiting());\n` +
+                `self.addEventListener('activate', (event) => {\n` +
+                `  event.waitUntil(\n` +
+                `    caches.keys()\n` +
+                `      .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))\n` +
+                `      .then(() => self.registration.unregister())\n` +
+                `      .then(() => self.clients.matchAll({ type: 'window' }))\n` +
+                `      .then((clients) => clients.forEach((c) => c.navigate(c.url)))\n` +
+                `  );\n` +
+                `});\n`
+              );
+              return;
+            }
+            next();
+          });
+        },
+      },
       react(),
       tailwindcss(),
       VitePWA({
