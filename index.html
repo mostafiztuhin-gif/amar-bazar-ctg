@@ -589,6 +589,8 @@
             moveUpLabel: 'উপরে নিন',
             moveDownLabel: 'নিচে নিন',
             translateUserGuideButton: 'বাংলা → English অনুবাদ করুন',
+            checkUpdateButton: 'আপডেট চেক করুন',
+            updatingAppToast: 'অ্যাপ আপডেট হচ্ছে...',
           },
           en: {
             appTitle: 'My Shopping',
@@ -704,6 +706,8 @@
             moveUpLabel: 'Move Up',
             moveDownLabel: 'Move Down',
             translateUserGuideButton: 'Translate to English',
+            checkUpdateButton: 'Check Update',
+            updatingAppToast: 'Updating app...',
           },
         };
 
@@ -2138,7 +2142,7 @@
             return;
           }
           toastHost.innerHTML = `
-            <div role="status" aria-live="polite" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg whitespace-nowrap">
+            <div role="status" aria-live="polite" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg whitespace-nowrap">
               ${escapeHtml(state.toastMessage)}
             </div>
           `;
@@ -3087,10 +3091,24 @@
             return `
               <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="developer-info-title">
                 <div data-modal-panel="true" class="relative w-full max-w-sm max-h-[85vh] flex flex-col rounded-2xl bg-white p-5 sm:p-6 shadow-xl border border-slate-200 text-center">
+                  <button
+                    type="button"
+                    data-action="check-app-update"
+                    aria-label="${escapeHtml(t.checkUpdateButton)}"
+                    class="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 min-h-[34px] px-2.5 py-1 rounded-xl border border-emerald-200 bg-emerald-50/90 text-[11px] sm:text-xs font-semibold text-emerald-800 hover:bg-emerald-100 active:scale-95 disabled:opacity-60 disabled:cursor-wait transition-all cursor-pointer"
+                  >
+                    <svg data-update-icon="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+                      <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                      <path d="M3 3v5h5" />
+                      <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                      <path d="M16 16h5v5" />
+                    </svg>
+                    <span>${escapeHtml(t.checkUpdateButton)}</span>
+                  </button>
                   <button type="button" data-action="close-modal" aria-label="${escapeHtml(t.closeButton)}" class="absolute top-3 right-3 z-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
                     ${iconSvg('x', 'w-5 h-5')}
                   </button>
-                  <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-0.5">
+                  <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-0.5 pt-7 sm:pt-5">
                     <div class="flex justify-center mt-1 mb-3">${appLogoHtml('w-16 h-16', 'amarBazarInfoLogoBg')}</div>
                     <h3 id="developer-info-title" class="text-xl font-bold text-slate-900">${escapeHtml(t.appTitle)}</h3>
                     ${displayDesc ? `<p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(displayDesc)}</p>` : ''}
@@ -3484,6 +3502,44 @@
               state.activeModal = 'info';
               render();
               break;
+
+            case 'check-app-update': {
+              const updateBtn = btn;
+              if (updateBtn.disabled) break;
+              updateBtn.disabled = true;
+              const spinIcon = updateBtn.querySelector('[data-update-icon="true"]');
+              if (spinIcon) spinIcon.classList.add('animate-spin');
+              showToast(t.updatingAppToast);
+
+              (async () => {
+                try {
+                  if ('serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistrations === 'function') {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    await Promise.allSettled(regs.map((r) => r.unregister()));
+                  }
+                } catch {}
+                try {
+                  if ('caches' in window && typeof caches.keys === 'function') {
+                    const keys = await caches.keys();
+                    await Promise.allSettled(keys.map((k) => caches.delete(k)));
+                  }
+                } catch {}
+                setTimeout(() => {
+                  try {
+                    if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+                      const nextUrl = new URL(window.location.href);
+                      nextUrl.searchParams.set('_upd', String(Date.now()));
+                      window.location.replace(nextUrl.toString());
+                    } else {
+                      window.location.reload();
+                    }
+                  } catch {
+                    window.location.reload();
+                  }
+                }, 700);
+              })();
+              break;
+            }
 
             case 'open-edit-info':
               state.activeModal = 'edit-info';
