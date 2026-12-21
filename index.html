@@ -288,6 +288,7 @@
         const STORAGE_PERSONAL_STATE_KEY = 'amar_bazar_personal_state_v1';
         const STORAGE_PERSONAL_CUSTOM_KEY = 'amar_bazar_personal_custom_v1';
         const STORAGE_PENDING_CLOUD_PUSH_KEY = 'amar_bazar_pending_cloud_push_v1';
+        const SESSION_INSTALL_DISMISSED_KEY = 'amar_bazar_install_dismissed_session_v1';
         const DEFAULT_ADMIN_PIN = '1234';
 
         const QUANTITY_UNITS = [
@@ -1198,6 +1199,20 @@
           } catch {}
         }
 
+        function loadInstallDismissed() {
+          try {
+            return sessionStorage.getItem(SESSION_INSTALL_DISMISSED_KEY) === '1';
+          } catch {
+            return false;
+          }
+        }
+
+        function saveInstallDismissed() {
+          try {
+            sessionStorage.setItem(SESSION_INSTALL_DISMISSED_KEY, '1');
+          } catch {}
+        }
+
         function rebuildCategories() {
           state.categories = buildMergedCategories(
             state.masterData.categories,
@@ -1395,7 +1410,9 @@
         const isStandalone =
           window.matchMedia('(display-mode: standalone)').matches ||
           window.navigator.standalone === true;
-        const isIOSDevice = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+        const isIOSDevice =
+          /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase()) ||
+          (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
         const initialOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
 
         const state = {
@@ -1424,6 +1441,7 @@
           deferredPrompt: null,
           isInstalled: isStandalone,
           isIOS: isIOSDevice,
+          installBannerDismissed: loadInstallDismissed(),
           expandedCategoryIds: {},
           expandedItemIds: {},
           logoTaps: [],
@@ -2134,6 +2152,13 @@
           }
         }
 
+        function isFloatingInstallVisible() {
+          if (state.isInstalled || state.installBannerDismissed || state.activeModal) {
+            return false;
+          }
+          return Boolean(state.deferredPrompt || state.isIOS);
+        }
+
         function renderToastOnly() {
           const toastHost = document.getElementById('toast-container');
           if (!toastHost) return;
@@ -2141,8 +2166,9 @@
             toastHost.innerHTML = '';
             return;
           }
+          const bottomPos = isFloatingInstallVisible() ? 'bottom-[132px] sm:bottom-[138px]' : 'bottom-20';
           toastHost.innerHTML = `
-            <div role="status" aria-live="polite" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg whitespace-nowrap">
+            <div role="status" aria-live="polite" class="fixed ${bottomPos} left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg whitespace-nowrap">
               ${escapeHtml(state.toastMessage)}
             </div>
           `;
@@ -2887,6 +2913,24 @@
           `;
         }
 
+        function renderFloatingInstallBannerHtml() {
+          if (!isFloatingInstallVisible()) return '';
+          return `
+            <div role="region" aria-label="অ্যাপস ইনস্টল করুন" class="fixed bottom-[76px] sm:bottom-[82px] left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-24px)]">
+              <div class="inline-flex items-center rounded-full bg-emerald-700 text-white shadow-[0_8px_24px_rgba(4,120,87,0.35)] border border-emerald-500/50 overflow-hidden backdrop-blur-sm">
+                <button type="button" data-action="floating-install" class="inline-flex items-center gap-2 pl-4 pr-3 py-2.5 text-sm font-semibold tracking-wide hover:bg-emerald-600 active:bg-emerald-800 transition-colors whitespace-nowrap cursor-pointer">
+                  ${iconSvg('download', 'w-4 h-4 shrink-0')}
+                  <span>অ্যাপস ইনস্টল করুন</span>
+                </button>
+                <span class="w-px h-5 bg-emerald-400/50 shrink-0" aria-hidden="true"></span>
+                <button type="button" data-action="dismiss-floating-install" title="বন্ধ করুন" aria-label="বন্ধ করুন" class="inline-flex items-center justify-center pl-2.5 pr-3 py-2.5 text-emerald-100 hover:text-white hover:bg-emerald-600 active:bg-emerald-800 transition-colors shrink-0 cursor-pointer">
+                  ${iconSvg('x', 'w-3.5 h-3.5 shrink-0')}
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
         function renderActiveModalHtml() {
           const t = TRANSLATIONS[state.language];
           const modal = state.activeModal;
@@ -3349,17 +3393,28 @@
 
           if (modal === 'ios-guide') {
             return `
-              <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true">
+              <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="ios-install-modal-title">
                 <div data-modal-panel="true" class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
-                  <div class="flex items-center gap-2.5 text-emerald-700 mb-3">
-                    ${iconSvg('share', 'w-5 h-5 shrink-0')}
-                    <h2 class="text-lg font-bold text-slate-900">${escapeHtml(t.iosInstallTitle)}</h2>
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2.5 text-emerald-700">
+                      ${iconSvg('share', 'w-5 h-5 shrink-0')}
+                      <h2 id="ios-install-modal-title" class="text-lg font-bold text-slate-900">iPhone / iPad-এ ইনস্টল করুন</h2>
+                    </div>
+                    <button type="button" data-action="close-modal" aria-label="বন্ধ করুন" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+                      ${iconSvg('x', 'w-4 h-4')}
+                    </button>
                   </div>
-                  <div class="space-y-2 text-sm text-slate-600 leading-relaxed">
-                    <p>${escapeHtml(t.iosInstallStep1)}</p>
-                    <p>${escapeHtml(t.iosInstallStep2)}</p>
+                  <div class="rounded-[12px] bg-[#e8f5e9] border-l-4 border-[#1b5e20] p-[14px] space-y-2 text-[15px] text-slate-800 leading-[1.35]">
+                    <p class="flex items-start gap-1.5">
+                      <span class="font-bold text-[#1b5e20]">১.</span>
+                      <span>Safari ব্রাউজারের নিচে বা উপরে <strong>Share</strong> ${iconSvg('share', 'w-4 h-4 inline -mt-0.5 text-[#1b5e20]')} আইকনে ট্যাপ করুন।</span>
+                    </p>
+                    <p class="flex items-start gap-1.5">
+                      <span class="font-bold text-[#1b5e20]">২.</span>
+                      <span>তালিকা থেকে <strong>"Add to Home Screen"</strong> অপশনটি নির্বাচন করে <strong>Add</strong> চাপুন।</span>
+                    </p>
                   </div>
-                  <button type="button" data-action="close-modal" class="mt-5 w-full min-h-[44px] rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors cursor-pointer">${escapeHtml(t.closeButton)}</button>
+                  <button type="button" data-action="close-modal" class="mt-5 w-full min-h-[44px] rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors cursor-pointer">ঠিক আছে</button>
                 </div>
               </div>
             `;
@@ -3395,6 +3450,7 @@
               </main>
 
               <div id="toast-container"></div>
+              ${renderFloatingInstallBannerHtml()}
               ${renderBottomActionBarHtml(totalSelected)}
               ${renderActiveModalHtml()}
             </div>
@@ -3480,6 +3536,39 @@
 
             case 'open-ios-guide':
               state.activeModal = 'ios-guide';
+              render();
+              break;
+
+            case 'floating-install': {
+              if (state.isInstalled) {
+                render();
+                break;
+              }
+              if (state.deferredPrompt) {
+                const promptEvent = state.deferredPrompt;
+                promptEvent.prompt();
+                promptEvent.userChoice
+                  .then((choice) => {
+                    if (choice && choice.outcome === 'accepted') {
+                      state.isInstalled = true;
+                    }
+                    state.deferredPrompt = null;
+                    render();
+                  })
+                  .catch(() => {
+                    state.deferredPrompt = null;
+                    render();
+                  });
+              } else if (state.isIOS) {
+                state.activeModal = 'ios-guide';
+                render();
+              }
+              break;
+            }
+
+            case 'dismiss-floating-install':
+              state.installBannerDismissed = true;
+              saveInstallDismissed();
               render();
               break;
 
@@ -4346,6 +4435,7 @@
         });
         window.addEventListener('beforeinstallprompt', (e) => {
           e.preventDefault();
+          if (state.isInstalled) return;
           state.deferredPrompt = e;
           render();
         });
@@ -4354,6 +4444,21 @@
           state.deferredPrompt = null;
           render();
         });
+        if (window.matchMedia) {
+          const standaloneMq = window.matchMedia('(display-mode: standalone)');
+          const handleStandaloneChange = (ev) => {
+            if (ev.matches) {
+              state.isInstalled = true;
+              state.deferredPrompt = null;
+              render();
+            }
+          };
+          if (typeof standaloneMq.addEventListener === 'function') {
+            standaloneMq.addEventListener('change', handleStandaloneChange);
+          } else if (typeof standaloneMq.addListener === 'function') {
+            standaloneMq.addListener(handleStandaloneChange);
+          }
+        }
 
         // Initial instant offline-first render
         render();
