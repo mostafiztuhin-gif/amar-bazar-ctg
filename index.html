@@ -338,7 +338,6 @@
         const STORAGE_PERSONAL_STATE_KEY = 'amar_bazar_personal_state_v1';
         const STORAGE_PERSONAL_CUSTOM_KEY = 'amar_bazar_personal_custom_v1';
         const STORAGE_PENDING_CLOUD_PUSH_KEY = 'amar_bazar_pending_cloud_push_v1';
-        const SESSION_INSTALL_DISMISSED_KEY = 'amar_bazar_install_dismissed_session_v1';
         const SESSION_AUTO_INSTALL_POPUP_DISMISSED_KEY = 'amar_bazar_auto_install_popup_dismissed_v1';
         const STORAGE_TRAVEL_DATA_KEY = 'amar_vromon_travel_data';
         const DEFAULT_ADMIN_PIN = '1234';
@@ -1384,20 +1383,6 @@
           } catch {}
         }
 
-        function loadInstallDismissed() {
-          try {
-            return sessionStorage.getItem(SESSION_INSTALL_DISMISSED_KEY) === '1';
-          } catch {
-            return false;
-          }
-        }
-
-        function saveInstallDismissed() {
-          try {
-            sessionStorage.setItem(SESSION_INSTALL_DISMISSED_KEY, '1');
-          } catch {}
-        }
-
         function loadAutoInstallPopupDismissed() {
           try {
             return sessionStorage.getItem(SESSION_AUTO_INSTALL_POPUP_DISMISSED_KEY) === '1';
@@ -1788,7 +1773,6 @@
           deferredPrompt: null,
           isInstalled: isStandalone,
           isIOS: isIOSDevice,
-          installBannerDismissed: loadInstallDismissed(),
           autoInstallPopupDismissed: loadAutoInstallPopupDismissed(),
           updateAvailable: false,
           updatePopupDismissed: false,
@@ -2506,13 +2490,6 @@
           }
         }
 
-        function isFloatingInstallVisible() {
-          if (state.isInstalled || state.installBannerDismissed || state.activeModal) {
-            return false;
-          }
-          return Boolean(state.deferredPrompt || state.isIOS);
-        }
-
         function renderToastOnly() {
           const toastHost = document.getElementById('toast-container');
           if (!toastHost) return;
@@ -2520,9 +2497,8 @@
             toastHost.innerHTML = '';
             return;
           }
-          const bottomPos = isFloatingInstallVisible() ? 'bottom-[132px] sm:bottom-[138px]' : 'bottom-20';
           toastHost.innerHTML = `
-            <div role="status" aria-live="polite" class="fixed ${bottomPos} left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg whitespace-nowrap">
+            <div role="status" aria-live="polite" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg whitespace-nowrap">
               ${escapeHtml(state.toastMessage)}
             </div>
           `;
@@ -3506,24 +3482,6 @@
           `;
         }
 
-        function renderFloatingInstallBannerHtml() {
-          if (!isFloatingInstallVisible()) return '';
-          return `
-            <div role="region" aria-label="অ্যাপস ইনস্টল করুন" class="fixed bottom-[76px] sm:bottom-[82px] left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-24px)]">
-              <div class="inline-flex items-center rounded-full bg-emerald-700 text-white shadow-[0_8px_24px_rgba(4,120,87,0.35)] border border-emerald-500/50 overflow-hidden backdrop-blur-sm">
-                <button type="button" data-action="floating-install" class="inline-flex items-center gap-2 pl-4 pr-3 py-2.5 text-sm font-semibold tracking-wide hover:bg-emerald-600 active:bg-emerald-800 transition-colors whitespace-nowrap cursor-pointer">
-                  ${iconSvg('download', 'w-4 h-4 shrink-0')}
-                  <span>অ্যাপস ইনস্টল করুন</span>
-                </button>
-                <span class="w-px h-5 bg-emerald-400/50 shrink-0" aria-hidden="true"></span>
-                <button type="button" data-action="dismiss-floating-install" title="বন্ধ করুন" aria-label="বন্ধ করুন" class="inline-flex items-center justify-center pl-2.5 pr-3 py-2.5 text-emerald-100 hover:text-white hover:bg-emerald-600 active:bg-emerald-800 transition-colors shrink-0 cursor-pointer">
-                  ${iconSvg('x', 'w-3.5 h-3.5 shrink-0')}
-                </button>
-              </div>
-            </div>
-          `;
-        }
-
         function renderUpdateAvailablePopupHtml() {
           if (!state.updateAvailable || state.updatePopupDismissed) return '';
           const t = TRANSLATIONS[state.language];
@@ -4244,7 +4202,6 @@
 
               <div id="toast-container"></div>
               ${renderUpdateAvailablePopupHtml()}
-              ${renderFloatingInstallBannerHtml()}
               ${renderBottomActionBarHtml(totalSelected)}
               ${renderActiveModalHtml()}
             </div>
@@ -4330,39 +4287,6 @@
 
             case 'open-ios-guide':
               state.activeModal = 'ios-guide';
-              render();
-              break;
-
-            case 'floating-install': {
-              if (state.isInstalled) {
-                render();
-                break;
-              }
-              if (state.deferredPrompt) {
-                const promptEvent = state.deferredPrompt;
-                promptEvent.prompt();
-                promptEvent.userChoice
-                  .then((choice) => {
-                    if (choice && choice.outcome === 'accepted') {
-                      state.isInstalled = true;
-                    }
-                    state.deferredPrompt = null;
-                    render();
-                  })
-                  .catch(() => {
-                    state.deferredPrompt = null;
-                    render();
-                  });
-              } else if (state.isIOS) {
-                state.activeModal = 'ios-guide';
-                render();
-              }
-              break;
-            }
-
-            case 'dismiss-floating-install':
-              state.installBannerDismissed = true;
-              saveInstallDismissed();
               render();
               break;
 
