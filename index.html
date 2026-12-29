@@ -289,7 +289,79 @@
         const STORAGE_PERSONAL_CUSTOM_KEY = 'amar_bazar_personal_custom_v1';
         const STORAGE_PENDING_CLOUD_PUSH_KEY = 'amar_bazar_pending_cloud_push_v1';
         const SESSION_INSTALL_DISMISSED_KEY = 'amar_bazar_install_dismissed_session_v1';
+        const STORAGE_TRAVEL_DATA_KEY = 'amar_vromon_travel_data';
         const DEFAULT_ADMIN_PIN = '1234';
+
+        const DEFAULT_TRAVEL_CATEGORIES = [
+          {
+            id: 'travel-cat-clothing',
+            nameBn: 'পোশাক ও আনুষঙ্গিক',
+            nameEn: 'Clothing & Accessories',
+            iconKey: 'shirt',
+            isBuiltIn: true,
+            items: [
+              { id: 'travel-item-clothes', nameBn: 'জামা-কাপড়', nameEn: 'Clothes', isBuiltIn: true, checked: false },
+              { id: 'travel-item-shoes', nameBn: 'জুতা/স্যান্ডেল', nameEn: 'Shoes/Sandals', isBuiltIn: true, checked: false },
+              { id: 'travel-item-towel', nameBn: 'তোয়ালে', nameEn: 'Towel', isBuiltIn: true, checked: false },
+              { id: 'travel-item-sunglasses', nameBn: 'সানগ্লাস', nameEn: 'Sunglasses', isBuiltIn: true, checked: false },
+              { id: 'travel-item-umbrella', nameBn: 'ছাতা', nameEn: 'Umbrella', isBuiltIn: true, checked: false },
+            ],
+          },
+          {
+            id: 'travel-cat-medicine',
+            nameBn: 'জরুরি ওষুধ ও ফার্স্ট এইড',
+            nameEn: 'Medicines & First Aid',
+            iconKey: 'first-aid',
+            isBuiltIn: true,
+            items: [
+              { id: 'travel-item-paracetamol', nameBn: 'প্যারাসিটামল', nameEn: 'Paracetamol', isBuiltIn: true, checked: false },
+              { id: 'travel-item-gastric', nameBn: 'গ্যাস্ট্রিকের ওষুধ', nameEn: 'Antacid/Gastric Meds', isBuiltIn: true, checked: false },
+              { id: 'travel-item-bandage', nameBn: 'ব্যান্ডেজ', nameEn: 'Bandage', isBuiltIn: true, checked: false },
+              { id: 'travel-item-ors', nameBn: 'ওরস্যালাইন', nameEn: 'ORS', isBuiltIn: true, checked: false },
+              { id: 'travel-item-regular-med', nameBn: 'নিয়মিত ওষুধ', nameEn: 'Regular Medicines', isBuiltIn: true, checked: false },
+            ],
+          },
+          {
+            id: 'travel-cat-electronics',
+            nameBn: 'ইলেকট্রনিক্স ও চার্জার',
+            nameEn: 'Electronics & Chargers',
+            iconKey: 'electronics',
+            isBuiltIn: true,
+            items: [
+              { id: 'travel-item-charger', nameBn: 'মোবাইল চার্জার', nameEn: 'Phone Charger', isBuiltIn: true, checked: false },
+              { id: 'travel-item-powerbank', nameBn: 'পাওয়ার ব্যাংক', nameEn: 'Power Bank', isBuiltIn: true, checked: false },
+              { id: 'travel-item-headphones', nameBn: 'হেডফোন', nameEn: 'Headphones', isBuiltIn: true, checked: false },
+              { id: 'travel-item-multiplug', nameBn: 'মাল্টিপ্লাগ', nameEn: 'Multi-plug', isBuiltIn: true, checked: false },
+            ],
+          },
+          {
+            id: 'travel-cat-documents',
+            nameBn: 'ডকুমেন্টস ও টাকা',
+            nameEn: 'Documents & Money',
+            iconKey: 'documents',
+            isBuiltIn: true,
+            items: [
+              { id: 'travel-item-nid', nameBn: 'এনআইডি/পাসপোর্ট', nameEn: 'NID/Passport', isBuiltIn: true, checked: false },
+              { id: 'travel-item-cash', nameBn: 'নগদ টাকা', nameEn: 'Cash', isBuiltIn: true, checked: false },
+              { id: 'travel-item-atm', nameBn: 'এটিএম কার্ড', nameEn: 'ATM Card', isBuiltIn: true, checked: false },
+              { id: 'travel-item-tickets', nameBn: 'টিকিট/বুকিং কপি', nameEn: 'Tickets/Booking Copy', isBuiltIn: true, checked: false },
+            ],
+          },
+          {
+            id: 'travel-cat-toiletries',
+            nameBn: 'প্রসাধনী',
+            nameEn: 'Toiletries',
+            iconKey: 'toiletries',
+            isBuiltIn: true,
+            items: [
+              { id: 'travel-item-toothbrush', nameBn: 'টুথব্রাশ', nameEn: 'Toothbrush', isBuiltIn: true, checked: false },
+              { id: 'travel-item-toothpaste', nameBn: 'টুথপেস্ট', nameEn: 'Toothpaste', isBuiltIn: true, checked: false },
+              { id: 'travel-item-soap', nameBn: 'সাবান/ফেসওয়াশ', nameEn: 'Soap/Facewash', isBuiltIn: true, checked: false },
+              { id: 'travel-item-comb', nameBn: 'চিরুনি', nameEn: 'Comb', isBuiltIn: true, checked: false },
+              { id: 'travel-item-sunscreen', nameBn: 'সানস্ক্রিন', nameEn: 'Sunscreen', isBuiltIn: true, checked: false },
+            ],
+          },
+        ];
 
         const QUANTITY_UNITS = [
           { id: 'g', labelBn: 'গ্রাম', labelEn: 'g' },
@@ -592,6 +664,26 @@
             translateUserGuideButton: 'বাংলা → English অনুবাদ করুন',
             checkUpdateButton: 'আপডেট চেক করুন',
             updatingAppToast: 'অ্যাপ আপডেট হচ্ছে...',
+            appSubtitle: 'আমার ভ্রমণ',
+            tabShopping: 'বাজার তালিকা',
+            tabTravel: 'ভ্রমণ তালিকা',
+            travelCategoriesHeading: 'ভ্রমণের বিভাগসমূহ',
+            travelPreviewTitle: '🧳 ভ্রমণ তালিকা',
+            travelConfirmResetTitle: 'ভ্রমণ তালিকা রিসেট করবেন?',
+            travelConfirmResetBody: 'এতে ভ্রমণ তালিকার নির্বাচিত সকল টিক চিহ্ন মুছে যাবে। আপনার সংরক্ষিত ক্যাটাগরি ও আইটেমগুলো সুরক্ষিত থাকবে।',
+            travelNoItemsYet: 'এই ক্যাটাগরিতে এখনো কোনো আইটেম নেই।',
+            travelNoItemsInPreview: 'ভ্রমণ তালিকায় এখনো কোনো আইটেম নির্বাচন করা হয়নি।',
+            travelSelectAtLeastOne: 'পাঠানোর আগে ভ্রমণ তালিকা থেকে অন্তত একটি আইটেম নির্বাচন করুন।',
+            travelDeleteConfirmTitle: 'মুছে ফেলার নিশ্চিতকরণ',
+            travelDeleteCategoryBody: (name) => `"${name}" ক্যাটাগরি ও এর ভেতরের সকল আইটেম মুছে ফেলতে চান?`,
+            travelDeleteItemBody: (name) => `"${name}" আইটেমটি ভ্রমণ তালিকা থেকে মুছে ফেলতে চান?`,
+            travelDeletedToast: 'মুছে ফেলা হয়েছে।',
+            travelAddCategoryTitle: 'নতুন ভ্রমণ ক্যাটাগরি যোগ করুন',
+            travelEditCategoryTitle: 'ভ্রমণ ক্যাটাগরি পরিবর্তন করুন',
+            travelAddItemTitle: 'নতুন ভ্রমণ আইটেম যোগ করুন',
+            travelEditItemTitle: 'ভ্রমণ আইটেম পরিবর্তন করুন',
+            travelNameBnPlaceholder: 'যেমন: খাবার ও পানি',
+            travelNameEnPlaceholder: 'যেমন: Snacks & Water',
           },
           en: {
             appTitle: 'My Shopping',
@@ -709,6 +801,26 @@
             translateUserGuideButton: 'Translate to English',
             checkUpdateButton: 'Check Update',
             updatingAppToast: 'Updating app...',
+            appSubtitle: 'My Travel',
+            tabShopping: 'Shopping List',
+            tabTravel: 'Travel List',
+            travelCategoriesHeading: 'Travel Categories',
+            travelPreviewTitle: '🧳 Travel List',
+            travelConfirmResetTitle: 'Reset travel list?',
+            travelConfirmResetBody: 'This will uncheck all selected travel items so you can start a fresh packing list. Your categories and items will remain saved.',
+            travelNoItemsYet: 'No items in this category yet.',
+            travelNoItemsInPreview: 'No travel items selected yet.',
+            travelSelectAtLeastOne: 'Please select at least one travel item before sharing.',
+            travelDeleteConfirmTitle: 'Confirm Delete',
+            travelDeleteCategoryBody: (name) => `Delete "${name}" and all items inside it?`,
+            travelDeleteItemBody: (name) => `Delete "${name}" from the travel list?`,
+            travelDeletedToast: 'Deleted.',
+            travelAddCategoryTitle: 'Add Travel Category',
+            travelEditCategoryTitle: 'Rename Travel Category',
+            travelAddItemTitle: 'Add Travel Item',
+            travelEditItemTitle: 'Rename Travel Item',
+            travelNameBnPlaceholder: 'e.g. খাবার ও পানি',
+            travelNameEnPlaceholder: 'e.g. Snacks & Water',
           },
         };
 
@@ -1213,6 +1325,72 @@
           } catch {}
         }
 
+        function cloneDefaultTravelCategories() {
+          return DEFAULT_TRAVEL_CATEGORIES.map((cat) => ({
+            id: cat.id,
+            nameBn: cat.nameBn,
+            nameEn: cat.nameEn,
+            iconKey: cat.iconKey || 'luggage',
+            isBuiltIn: true,
+            items: cat.items.map((item) => ({
+              id: item.id,
+              nameBn: item.nameBn,
+              nameEn: item.nameEn,
+              isBuiltIn: true,
+              checked: false,
+            })),
+          }));
+        }
+
+        function sanitizeTravelCategories(rawList) {
+          if (!Array.isArray(rawList)) return null;
+          return rawList
+            .filter((cat) => cat && typeof cat === 'object' && typeof cat.id === 'string')
+            .map((cat) => ({
+              id: cat.id,
+              nameBn: String(cat.nameBn || cat.nameEn || '').trim(),
+              nameEn: String(cat.nameEn || cat.nameBn || '').trim(),
+              iconKey: typeof cat.iconKey === 'string' && cat.iconKey ? cat.iconKey : 'luggage',
+              isBuiltIn: Boolean(cat.isBuiltIn),
+              items: Array.isArray(cat.items)
+                ? cat.items
+                    .filter((item) => item && typeof item === 'object' && typeof item.id === 'string')
+                    .map((item) => ({
+                      id: item.id,
+                      nameBn: String(item.nameBn || item.nameEn || '').trim(),
+                      nameEn: String(item.nameEn || item.nameBn || '').trim(),
+                      isBuiltIn: Boolean(item.isBuiltIn),
+                      checked: Boolean(item.checked),
+                    }))
+                : [],
+            }));
+        }
+
+        function loadTravelCategories() {
+          try {
+            const raw = localStorage.getItem(STORAGE_TRAVEL_DATA_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              const list = Array.isArray(parsed)
+                ? sanitizeTravelCategories(parsed)
+                : parsed && typeof parsed === 'object'
+                  ? sanitizeTravelCategories(parsed.categories)
+                  : null;
+              if (list) return list;
+            }
+          } catch {}
+          return cloneDefaultTravelCategories();
+        }
+
+        function saveTravelCategories() {
+          try {
+            localStorage.setItem(
+              STORAGE_TRAVEL_DATA_KEY,
+              JSON.stringify({ categories: state.travelCategories })
+            );
+          } catch {}
+        }
+
         function rebuildCategories() {
           state.categories = buildMergedCategories(
             state.masterData.categories,
@@ -1274,6 +1452,28 @@
           return categories.reduce((sum, cat) => sum + countCategoryChecked(cat), 0);
         }
 
+        function countTravelCategoryChecked(category) {
+          if (!category || !Array.isArray(category.items)) return 0;
+          return category.items.reduce((sum, item) => sum + (item.checked ? 1 : 0), 0);
+        }
+
+        function countTravelTotalChecked(categories) {
+          return categories.reduce((sum, cat) => sum + countTravelCategoryChecked(cat), 0);
+        }
+
+        function getActiveTotalSelected() {
+          return state.activeTab === 'travel'
+            ? countTravelTotalChecked(state.travelCategories)
+            : countTotalChecked(state.categories);
+        }
+
+        function findTravelEntry(catId, itemId) {
+          const cat = state.travelCategories.find((c) => c.id === catId) || null;
+          if (!cat || !itemId) return { cat, item: null };
+          const item = cat.items.find((i) => i.id === itemId) || null;
+          return { cat, item };
+        }
+
         function compileShoppingListText(categories, lang) {
           const lines = [];
           for (const cat of categories) {
@@ -1312,6 +1512,23 @@
           return `${dateLine}\n\n${itemLines.join('\n')}`;
         }
 
+        function compileTravelListText(categories, lang) {
+          const sections = [];
+          for (const cat of categories) {
+            const selectedItems = (cat.items || []).filter((item) => item.checked);
+            if (selectedItems.length === 0) continue;
+            const catName = getLocalizedName(cat.nameBn, cat.nameEn, lang);
+            const itemLines = selectedItems.map(
+              (item, idx) => `${formatNumber(idx + 1, lang)}. ${getLocalizedName(item.nameBn, item.nameEn, lang)}`
+            );
+            sections.push(`${catName}\n${itemLines.join('\n')}`);
+          }
+          if (sections.length === 0) return '';
+          const heading = lang === 'bn' ? '🧳 ভ্রমণ তালিকা' : '🧳 Travel List';
+          const dateLine = formatCurrentDateLine(lang);
+          return `${heading}\n${dateLine}\n\n${sections.join('\n\n')}`;
+        }
+
         // =====================================================================
         // 4. Inline SVG Icons & App Logo
         // =====================================================================
@@ -1330,6 +1547,18 @@
               return `<svg ${base}><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>`;
             case 'custom':
               return `<svg ${base}><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/></svg>`;
+            case 'luggage':
+              return `<svg ${base}><path d="M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2"/><path d="M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14"/><path d="M10 20h4"/><circle cx="16" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg>`;
+            case 'shirt':
+              return `<svg ${base}><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>`;
+            case 'first-aid':
+              return `<svg ${base}><path d="M12 11v4"/><path d="M14 13h-4"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>`;
+            case 'electronics':
+              return `<svg ${base}><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>`;
+            case 'documents':
+              return `<svg ${base}><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>`;
+            case 'toiletries':
+              return `<svg ${base}><path d="M9 3h6v4H9z"/><path d="M10 7v2"/><path d="M14 7v2"/><path d="M7 11a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M10 15h4"/></svg>`;
             case 'chevron-down':
               return `<svg ${base}><path d="m6 9 6 6 6-6"/></svg>`;
             case 'move-up':
@@ -1442,11 +1671,15 @@
           isInstalled: isStandalone,
           isIOS: isIOSDevice,
           installBannerDismissed: loadInstallDismissed(),
+          activeTab: 'shopping', // 'shopping' | 'travel'
+          travelCategories: loadTravelCategories(),
           expandedCategoryIds: {},
+          expandedTravelCategoryIds: {},
           expandedItemIds: {},
           logoTaps: [],
-          activeModal: null, // 'entry' | 'reset' | 'offline' | 'preview' | 'admin-pin' | 'change-pin' | 'quotes' | 'edit-info' | 'info' | 'ios-guide'
+          activeModal: null, // 'entry' | 'reset' | 'offline' | 'preview' | 'admin-pin' | 'change-pin' | 'quotes' | 'edit-info' | 'info' | 'ios-guide' | 'confirm-delete-travel'
           entryTarget: null,
+          travelDeleteTarget: null,
           quoteFormOpen: false,
           editingQuoteId: null,
           modalError: '',
@@ -2214,13 +2447,16 @@
                   >
                     ${appLogoHtml('w-9 h-9 sm:w-11 sm:h-11', 'amarBazarHeaderLogoBg')}
                   </button>
-                  <div class="min-w-0">
-                    <h1 class="text-[15px] sm:text-xl font-bold text-slate-900 leading-tight whitespace-nowrap truncate">
+                  <div class="min-w-0 flex flex-col justify-center">
+                    <h1 class="text-[15px] sm:text-xl font-bold text-slate-900 leading-[1.15] whitespace-nowrap truncate">
                       ${escapeHtml(t.appTitle)}
                     </h1>
+                    <p class="text-[11px] sm:text-[13px] font-semibold text-emerald-700 leading-[1.2] whitespace-nowrap truncate mt-0.5">
+                      ${escapeHtml(t.appSubtitle)}
+                    </p>
                     ${
                       !state.isOnline
-                        ? `<p class="text-[11px] sm:text-xs text-amber-700 font-medium flex items-center gap-1 mt-0.5">${iconSvg('wifi-off', 'w-3 h-3 shrink-0')}<span>${escapeHtml(t.offlineBadge)}</span></p>`
+                        ? `<p class="text-[10px] sm:text-[11px] text-amber-700 font-medium flex items-center gap-1 mt-0.5">${iconSvg('wifi-off', 'w-3 h-3 shrink-0')}<span>${escapeHtml(t.offlineBadge)}</span></p>`
                         : ''
                     }
                   </div>
@@ -2879,6 +3115,242 @@
           `;
         }
 
+        function renderTabSwitcherHtml() {
+          const t = TRANSLATIONS[state.language];
+          const shoppingCount = countTotalChecked(state.categories);
+          const travelCount = countTravelTotalChecked(state.travelCategories);
+          const isShopping = state.activeTab === 'shopping';
+          const isTravel = state.activeTab === 'travel';
+
+          return `
+            <nav aria-label="List switcher" class="bg-white border-b border-slate-200">
+              <div class="max-w-5xl mx-auto px-3 sm:px-6 grid grid-cols-2">
+                <button
+                  type="button"
+                  data-action="switch-tab"
+                  data-tab="shopping"
+                  aria-pressed="${isShopping}"
+                  class="relative flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] py-2.5 px-2 text-sm sm:text-[15px] font-bold transition-colors border-b-[3px] whitespace-nowrap cursor-pointer ${
+                    isShopping
+                      ? 'border-emerald-700 text-emerald-800 bg-emerald-50/40'
+                      : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50/80'
+                  }"
+                >
+                  ${iconSvg('groceries', 'w-4 h-4 shrink-0')}
+                  <span>${escapeHtml(t.tabShopping)}</span>
+                  ${
+                    shoppingCount > 0
+                      ? `<span class="text-xs font-semibold tabular-nums ${isShopping ? 'text-emerald-700' : 'text-slate-400'}">(${escapeHtml(formatNumber(shoppingCount, state.language))})</span>`
+                      : ''
+                  }
+                </button>
+
+                <button
+                  type="button"
+                  data-action="switch-tab"
+                  data-tab="travel"
+                  aria-pressed="${isTravel}"
+                  class="relative flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] py-2.5 px-2 text-sm sm:text-[15px] font-bold transition-colors border-b-[3px] whitespace-nowrap cursor-pointer ${
+                    isTravel
+                      ? 'border-emerald-700 text-emerald-800 bg-emerald-50/40'
+                      : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50/80'
+                  }"
+                >
+                  ${iconSvg('luggage', 'w-4 h-4 shrink-0')}
+                  <span>${escapeHtml(t.tabTravel)}</span>
+                  ${
+                    travelCount > 0
+                      ? `<span class="text-xs font-semibold tabular-nums ${isTravel ? 'text-emerald-700' : 'text-slate-400'}">(${escapeHtml(formatNumber(travelCount, state.language))})</span>`
+                      : ''
+                  }
+                </button>
+              </div>
+            </nav>
+          `;
+        }
+
+        function renderTravelCategoriesHtml() {
+          const t = TRANSLATIONS[state.language];
+
+          return `
+            <section aria-label="${escapeHtml(t.travelCategoriesHeading)}" class="space-y-3.5">
+              <div class="flex items-center justify-between px-1">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(t.travelCategoriesHeading)}</h2>
+                <span class="text-xs text-slate-500 tabular-nums">${escapeHtml(formatNumber(state.travelCategories.length, state.language))}</span>
+              </div>
+
+              <div class="space-y-3">
+                ${state.travelCategories
+                  .map((category) => {
+                    const categoryName = getLocalizedName(category.nameBn, category.nameEn, state.language);
+                    const itemCount = category.items.length;
+                    const checkedCount = countTravelCategoryChecked(category);
+                    const isCatExpanded = !!state.expandedTravelCategoryIds[category.id];
+
+                    return `
+                      <div class="rounded-2xl border bg-white overflow-hidden transition-colors ${
+                        isCatExpanded ? 'border-emerald-500/80 shadow-xs' : 'border-slate-200'
+                      }">
+                        <div class="flex items-center justify-between gap-2 px-3 sm:px-4 py-2 transition-colors ${
+                          isCatExpanded ? 'bg-emerald-50/50 border-b border-emerald-100' : 'hover:bg-slate-50/60'
+                        }">
+                          <button
+                            type="button"
+                            data-action="travel-toggle-category"
+                            data-cat-id="${escapeHtml(category.id)}"
+                            aria-expanded="${isCatExpanded}"
+                            class="flex-1 flex items-center gap-3.5 py-1.5 text-left min-h-[60px] cursor-pointer min-w-0"
+                          >
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                              isCatExpanded ? 'bg-emerald-700 text-white' : 'bg-emerald-50 text-emerald-700'
+                            }">
+                              ${iconSvg(category.iconKey || 'luggage', 'w-5 h-5')}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                              <div class="text-base sm:text-lg font-bold text-slate-900 truncate">${escapeHtml(categoryName)}</div>
+                              <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5 tabular-nums">
+                                <span>${escapeHtml(formatNumber(itemCount, state.language))} ${escapeHtml(t.itemsWord)}</span>
+                                ${
+                                  checkedCount > 0
+                                    ? `<span aria-hidden="true">·</span><span class="font-semibold text-emerald-700">${escapeHtml(formatNumber(checkedCount, state.language))} ${escapeHtml(t.selectedWord)}</span>`
+                                    : ''
+                                }
+                              </div>
+                            </div>
+                            ${iconSvg(
+                              'chevron-down',
+                              `w-5 h-5 shrink-0 transition-transform duration-200 ${
+                                isCatExpanded ? 'rotate-180 text-emerald-700' : 'text-slate-400'
+                              }`
+                            )}
+                          </button>
+
+                          <div class="flex items-center gap-0.5 shrink-0">
+                            <button
+                              type="button"
+                              data-action="travel-open-edit-category"
+                              data-cat-id="${escapeHtml(category.id)}"
+                              title="${escapeHtml(t.editButton)}"
+                              aria-label="${escapeHtml(t.editButton)} ${escapeHtml(categoryName)}"
+                              class="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
+                            >
+                              ${iconSvg('pencil', 'w-4 h-4')}
+                            </button>
+                            <button
+                              type="button"
+                              data-action="travel-delete-category"
+                              data-cat-id="${escapeHtml(category.id)}"
+                              title="${escapeHtml(t.deleteButton)}"
+                              aria-label="${escapeHtml(t.deleteButton)} ${escapeHtml(categoryName)}"
+                              class="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                            >
+                              ${iconSvg('trash', 'w-4 h-4')}
+                            </button>
+                          </div>
+                        </div>
+
+                        ${
+                          isCatExpanded
+                            ? `
+                            <div class="divide-y divide-slate-100">
+                              ${
+                                category.items.length === 0
+                                  ? `
+                                  <div class="px-4 py-6 text-center text-sm text-slate-500">
+                                    <p class="font-medium text-slate-700">${escapeHtml(t.travelNoItemsYet)}</p>
+                                    <p class="mt-1">${escapeHtml(t.addFirstItemHint)}</p>
+                                  </div>
+                                `
+                                  : category.items
+                                      .map((item) => {
+                                        const itemName = getLocalizedName(item.nameBn, item.nameEn, state.language);
+                                        return `
+                                          <div class="px-3 sm:px-4 py-2 transition-colors ${
+                                            item.checked ? 'bg-emerald-50/40' : 'hover:bg-slate-50/50'
+                                          }">
+                                            <div class="flex items-center justify-between gap-2">
+                                              <button
+                                                type="button"
+                                                role="checkbox"
+                                                aria-checked="${item.checked}"
+                                                data-action="travel-toggle-item"
+                                                data-cat-id="${escapeHtml(category.id)}"
+                                                data-item-id="${escapeHtml(item.id)}"
+                                                class="flex-1 flex items-center gap-3 min-h-[46px] text-left cursor-pointer min-w-0"
+                                              >
+                                                <span class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
+                                                  item.checked
+                                                    ? 'bg-emerald-700 border-emerald-700 text-white'
+                                                    : 'bg-white border-slate-300 text-transparent'
+                                                }">
+                                                  ${iconSvg('check', 'w-4 h-4')}
+                                                </span>
+                                                <span class="text-[15px] font-medium leading-snug break-words ${
+                                                  item.checked ? 'text-emerald-950' : 'text-slate-800'
+                                                }">
+                                                  ${escapeHtml(itemName)}
+                                                </span>
+                                              </button>
+
+                                              <div class="flex items-center gap-0.5 shrink-0">
+                                                <button
+                                                  type="button"
+                                                  data-action="travel-open-edit-item"
+                                                  data-cat-id="${escapeHtml(category.id)}"
+                                                  data-item-id="${escapeHtml(item.id)}"
+                                                  title="${escapeHtml(t.editButton)}"
+                                                  aria-label="${escapeHtml(t.editButton)} ${escapeHtml(itemName)}"
+                                                  class="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
+                                                >
+                                                  ${iconSvg('pencil', 'w-4 h-4')}
+                                                </button>
+                                                <button
+                                                  type="button"
+                                                  data-action="travel-delete-item"
+                                                  data-cat-id="${escapeHtml(category.id)}"
+                                                  data-item-id="${escapeHtml(item.id)}"
+                                                  title="${escapeHtml(t.deleteButton)}"
+                                                  aria-label="${escapeHtml(t.deleteButton)} ${escapeHtml(itemName)}"
+                                                  class="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                                >
+                                                  ${iconSvg('trash', 'w-4 h-4')}
+                                                </button>
+                                              </div>
+                                            </div>
+                                          </div>
+                                        `;
+                                      })
+                                      .join('')
+                              }
+
+                              <div class="px-3 sm:px-4 py-2.5 bg-slate-50/70">
+                                <button type="button" data-action="travel-open-add-item" data-cat-id="${escapeHtml(category.id)}" class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors cursor-pointer whitespace-nowrap">
+                                  ${iconSvg('plus', 'w-4 h-4 shrink-0')}
+                                  <span>${escapeHtml(t.addItemButton.replace(/^\+\s*/, ''))}</span>
+                                </button>
+                              </div>
+                            </div>
+                          `
+                            : ''
+                        }
+                      </div>
+                    `;
+                  })
+                  .join('')}
+
+                <button
+                  type="button"
+                  data-action="travel-open-add-category"
+                  class="w-full flex items-center justify-center gap-2.5 min-h-[60px] px-4 py-3 rounded-2xl border border-dashed border-emerald-400 bg-emerald-50/40 text-emerald-800 text-sm sm:text-base font-semibold hover:bg-emerald-50 hover:border-emerald-600 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  ${iconSvg('folder-plus', 'w-5 h-5 shrink-0')}
+                  <span>${escapeHtml(t.addCategoryButton)}</span>
+                </button>
+              </div>
+            </section>
+          `;
+        }
+
         function renderBottomActionBarHtml(totalSelected) {
           const t = TRANSLATIONS[state.language];
           return `
@@ -2969,7 +3441,27 @@
               initBn = sub ? sub.nameBn : '';
               initEn = sub ? sub.nameEn : '';
               submitLabel = t.saveButton;
+            } else if (target.type === 'travel-add-category') {
+              title = t.travelAddCategoryTitle;
+            } else if (target.type === 'travel-add-item') {
+              title = t.travelAddItemTitle;
+            } else if (target.type === 'travel-edit-category') {
+              const { cat } = findTravelEntry(target.catId);
+              title = t.travelEditCategoryTitle;
+              initBn = cat ? cat.nameBn : '';
+              initEn = cat ? cat.nameEn : '';
+              submitLabel = t.saveButton;
+            } else if (target.type === 'travel-edit-item') {
+              const { item } = findTravelEntry(target.catId, target.itemId);
+              title = t.travelEditItemTitle;
+              initBn = item ? item.nameBn : '';
+              initEn = item ? item.nameEn : '';
+              submitLabel = t.saveButton;
             }
+
+            const isTravelEntry = target.type.startsWith('travel-');
+            const placeholderBn = isTravelEntry ? t.travelNameBnPlaceholder : t.nameBnPlaceholder;
+            const placeholderEn = isTravelEntry ? t.travelNameEnPlaceholder : t.nameEnPlaceholder;
 
             return `
               <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="entry-modal-title">
@@ -2987,11 +3479,11 @@
                         <label for="entry-name-bn" class="block text-sm font-semibold text-slate-700">${escapeHtml(t.nameBnLabel)}</label>
                         <span id="status-entry-name" class="hidden" aria-live="polite"></span>
                       </div>
-                      <input id="entry-name-bn" type="text" value="${escapeHtml(initBn)}" placeholder="${escapeHtml(t.nameBnPlaceholder)}" ${state.language === 'bn' ? 'autofocus' : ''} class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600 focus:border-emerald-600" />
+                      <input id="entry-name-bn" type="text" value="${escapeHtml(initBn)}" placeholder="${escapeHtml(placeholderBn)}" ${state.language === 'bn' ? 'autofocus' : ''} class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600 focus:border-emerald-600" />
                     </div>
                     <div>
                       <label for="entry-name-en" class="block text-sm font-semibold text-slate-700 mb-1.5">${escapeHtml(t.nameEnLabel)}</label>
-                      <input id="entry-name-en" type="text" value="${escapeHtml(initEn)}" placeholder="${escapeHtml(t.nameEnPlaceholder)}" ${state.language === 'en' ? 'autofocus' : ''} class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600 focus:border-emerald-600" />
+                      <input id="entry-name-en" type="text" value="${escapeHtml(initEn)}" placeholder="${escapeHtml(placeholderEn)}" ${state.language === 'en' ? 'autofocus' : ''} class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-600 focus:border-emerald-600" />
                     </div>
                     <p class="text-xs text-slate-500 leading-relaxed">${escapeHtml(t.autoTranslateHint)}</p>
                     <p id="modal-form-error" class="text-sm font-medium text-rose-600 ${state.modalError ? '' : 'hidden'}" role="alert">${escapeHtml(state.modalError)}</p>
@@ -3006,17 +3498,41 @@
           }
 
           if (modal === 'reset') {
+            const isTravelTab = state.activeTab === 'travel';
             return `
               <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
                 <div data-modal-panel="true" class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
                   <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
                     ${iconSvg('reset', 'w-6 h-6')}
                   </div>
-                  <h3 id="reset-modal-title" class="text-lg font-bold text-slate-900">${escapeHtml(t.confirmResetTitle)}</h3>
-                  <p class="text-sm text-slate-600 mt-2 leading-relaxed">${escapeHtml(t.confirmResetBody)}</p>
+                  <h3 id="reset-modal-title" class="text-lg font-bold text-slate-900">${escapeHtml(isTravelTab ? t.travelConfirmResetTitle : t.confirmResetTitle)}</h3>
+                  <p class="text-sm text-slate-600 mt-2 leading-relaxed">${escapeHtml(isTravelTab ? t.travelConfirmResetBody : t.confirmResetBody)}</p>
                   <div class="flex items-center justify-end gap-2.5 mt-6">
                     <button type="button" data-action="close-modal" class="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">${escapeHtml(t.cancelButton)}</button>
                     <button type="button" data-action="confirm-reset" class="min-h-[44px] px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition-colors cursor-pointer">${escapeHtml(t.confirmResetAction)}</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          if (modal === 'confirm-delete-travel' && state.travelDeleteTarget) {
+            const dt = state.travelDeleteTarget;
+            const bodyText =
+              dt.type === 'category'
+                ? t.travelDeleteCategoryBody(dt.name)
+                : t.travelDeleteItemBody(dt.name);
+            return `
+              <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="travel-delete-modal-title">
+                <div data-modal-panel="true" class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
+                  <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
+                    ${iconSvg('trash', 'w-6 h-6')}
+                  </div>
+                  <h3 id="travel-delete-modal-title" class="text-lg font-bold text-slate-900">${escapeHtml(t.travelDeleteConfirmTitle)}</h3>
+                  <p class="text-sm text-slate-600 mt-2 leading-relaxed">${escapeHtml(bodyText)}</p>
+                  <div class="flex items-center justify-end gap-2.5 mt-6">
+                    <button type="button" data-action="close-modal" class="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">${escapeHtml(t.cancelButton)}</button>
+                    <button type="button" data-action="confirm-delete-travel" class="min-h-[44px] px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition-colors cursor-pointer">${escapeHtml(t.deleteButton)}</button>
                   </div>
                 </div>
               </div>
@@ -3038,13 +3554,18 @@
           }
 
           if (modal === 'preview') {
-            const compiledText = compileShoppingListText(state.categories, state.language);
+            const isTravelTab = state.activeTab === 'travel';
+            const compiledText = isTravelTab
+              ? compileTravelListText(state.travelCategories, state.language)
+              : compileShoppingListText(state.categories, state.language);
+            const previewTitle = isTravelTab ? t.travelPreviewTitle : t.previewListTitle;
+            const emptyPreviewText = isTravelTab ? t.travelNoItemsInPreview : t.noItemsInPreview;
             return `
               <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="preview-list-title">
                 <div data-modal-panel="true" class="w-full sm:max-w-lg max-h-[85vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white p-5 sm:p-6 shadow-xl border border-slate-200">
                   <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden shrink-0"></div>
                   <div class="flex items-center justify-between gap-3 mb-3 shrink-0">
-                    <h3 id="preview-list-title" class="text-lg font-bold text-slate-900">${escapeHtml(t.previewListTitle)}</h3>
+                    <h3 id="preview-list-title" class="text-lg font-bold text-slate-900">${escapeHtml(previewTitle)}</h3>
                     <button type="button" data-action="close-modal" aria-label="${escapeHtml(t.closeButton)}" class="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
                       ${iconSvg('x', 'w-5 h-5')}
                     </button>
@@ -3052,7 +3573,7 @@
                   <div class="flex-1 overflow-y-auto rounded-xl bg-[#F8FAF8] border border-slate-200 p-4 text-sm sm:text-base text-slate-800 whitespace-pre-wrap leading-relaxed">${
                     compiledText
                       ? escapeHtml(compiledText)
-                      : `<span class="text-slate-500">${escapeHtml(t.noItemsInPreview)}</span>`
+                      : `<span class="text-slate-500">${escapeHtml(emptyPreviewText)}</span>`
                   }</div>
                   <div class="flex items-center justify-end gap-2.5 pt-4 pb-safe shrink-0">
                     <button type="button" data-action="copy-preview" ${!compiledText ? 'disabled' : ''} class="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer">
@@ -3434,7 +3955,7 @@
             lastRenderedModalSignature = modalSig;
             resetAutoTranslateState();
           }
-          const totalSelected = countTotalChecked(state.categories);
+          const totalSelected = getActiveTotalSelected();
           const root = document.getElementById('app');
           if (!root) return;
 
@@ -3443,10 +3964,11 @@
               <div class="sticky top-0 z-50 shadow-xs">
                 ${renderQuoteBannerHtml()}
                 ${renderHeaderHtml(totalSelected)}
+                ${renderTabSwitcherHtml()}
               </div>
 
               <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 pb-32">
-                ${renderCategoriesHtml()}
+                ${state.activeTab === 'travel' ? renderTravelCategoriesHtml() : renderCategoriesHtml()}
               </main>
 
               <div id="toast-container"></div>
@@ -3577,11 +4099,131 @@
               render();
               break;
 
+            case 'switch-tab': {
+              const tab = btn.getAttribute('data-tab');
+              if ((tab === 'shopping' || tab === 'travel') && state.activeTab !== tab) {
+                state.activeTab = tab;
+                state.copiedPreview = false;
+                render();
+              }
+              break;
+            }
+
+            case 'travel-toggle-category':
+              if (catId) {
+                state.expandedTravelCategoryIds[catId] = !state.expandedTravelCategoryIds[catId];
+                render();
+              }
+              break;
+
+            case 'travel-toggle-item': {
+              const { item } = findTravelEntry(catId, itemId);
+              if (item) {
+                item.checked = !item.checked;
+                saveTravelCategories();
+                render();
+              }
+              break;
+            }
+
+            case 'travel-open-add-category':
+              state.entryTarget = { type: 'travel-add-category' };
+              state.modalError = '';
+              state.activeModal = 'entry';
+              render();
+              break;
+
+            case 'travel-open-edit-category':
+              state.entryTarget = { type: 'travel-edit-category', catId };
+              state.modalError = '';
+              state.activeModal = 'entry';
+              render();
+              break;
+
+            case 'travel-open-add-item':
+              state.entryTarget = { type: 'travel-add-item', catId };
+              state.modalError = '';
+              state.activeModal = 'entry';
+              render();
+              break;
+
+            case 'travel-open-edit-item':
+              state.entryTarget = { type: 'travel-edit-item', catId, itemId };
+              state.modalError = '';
+              state.activeModal = 'entry';
+              render();
+              break;
+
+            case 'travel-delete-category': {
+              const { cat } = findTravelEntry(catId);
+              if (!cat) break;
+              const catName = getLocalizedName(cat.nameBn, cat.nameEn, state.language);
+              if (cat.isBuiltIn || cat.items.length > 0) {
+                state.travelDeleteTarget = { type: 'category', catId: cat.id, name: catName };
+                state.activeModal = 'confirm-delete-travel';
+                render();
+              } else {
+                state.travelCategories = state.travelCategories.filter((c) => c.id !== cat.id);
+                delete state.expandedTravelCategoryIds[cat.id];
+                saveTravelCategories();
+                showToast(t.travelDeletedToast);
+                render();
+              }
+              break;
+            }
+
+            case 'travel-delete-item': {
+              const { cat, item } = findTravelEntry(catId, itemId);
+              if (!cat || !item) break;
+              const itemName = getLocalizedName(item.nameBn, item.nameEn, state.language);
+              if (item.isBuiltIn) {
+                state.travelDeleteTarget = { type: 'item', catId: cat.id, itemId: item.id, name: itemName };
+                state.activeModal = 'confirm-delete-travel';
+                render();
+              } else {
+                cat.items = cat.items.filter((i) => i.id !== item.id);
+                saveTravelCategories();
+                showToast(t.travelDeletedToast);
+                render();
+              }
+              break;
+            }
+
+            case 'confirm-delete-travel': {
+              const dt = state.travelDeleteTarget;
+              if (dt) {
+                if (dt.type === 'category') {
+                  state.travelCategories = state.travelCategories.filter((c) => c.id !== dt.catId);
+                  delete state.expandedTravelCategoryIds[dt.catId];
+                } else if (dt.type === 'item') {
+                  const { cat } = findTravelEntry(dt.catId);
+                  if (cat) {
+                    cat.items = cat.items.filter((i) => i.id !== dt.itemId);
+                  }
+                }
+                saveTravelCategories();
+                showToast(t.travelDeletedToast);
+              }
+              state.travelDeleteTarget = null;
+              state.activeModal = null;
+              render();
+              break;
+            }
+
             case 'confirm-reset': {
-              // Personal reset only — never alters global master data in Firestore
-              state.personalState = {};
-              savePersonalState();
-              rebuildCategories();
+              if (state.activeTab === 'travel') {
+                for (const cat of state.travelCategories) {
+                  for (const item of cat.items) {
+                    item.checked = false;
+                  }
+                }
+                saveTravelCategories();
+              } else {
+                // Personal reset only — never alters global master data in Firestore
+                state.personalState = {};
+                savePersonalState();
+                rebuildCategories();
+              }
               state.activeModal = null;
               render();
               break;
@@ -3897,7 +4539,10 @@
               break;
 
             case 'copy-preview': {
-              const text = compileShoppingListText(state.categories, state.language);
+              const text =
+                state.activeTab === 'travel'
+                  ? compileTravelListText(state.travelCategories, state.language)
+                  : compileShoppingListText(state.categories, state.language);
               if (!text) break;
               if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard
@@ -3918,9 +4563,10 @@
             }
 
             case 'share-whatsapp': {
-              const total = countTotalChecked(state.categories);
+              const isTravelTab = state.activeTab === 'travel';
+              const total = getActiveTotalSelected();
               if (total === 0) {
-                showToast(t.selectAtLeastOne);
+                showToast(isTravelTab ? t.travelSelectAtLeastOne : t.selectAtLeastOne);
                 break;
               }
               if (!navigator.onLine) {
@@ -3928,7 +4574,9 @@
                 render();
                 break;
               }
-              const compiled = compileShoppingListText(state.categories, state.language);
+              const compiled = isTravelTab
+                ? compileTravelListText(state.travelCategories, state.language)
+                : compileShoppingListText(state.categories, state.language);
               const url = `https://wa.me/?text=${encodeURIComponent(compiled)}`;
               const anchor = document.createElement('a');
               anchor.href = url;
@@ -3941,12 +4589,15 @@
             }
 
             case 'share-sms': {
-              const total = countTotalChecked(state.categories);
+              const isTravelTab = state.activeTab === 'travel';
+              const total = getActiveTotalSelected();
               if (total === 0) {
-                showToast(t.selectAtLeastOne);
+                showToast(isTravelTab ? t.travelSelectAtLeastOne : t.selectAtLeastOne);
                 break;
               }
-              const compiled = compileShoppingListText(state.categories, state.language);
+              const compiled = isTravelTab
+                ? compileTravelListText(state.travelCategories, state.language)
+                : compileShoppingListText(state.categories, state.language);
               window.location.href = `sms:?body=${encodeURIComponent(compiled)}`;
               break;
             }
@@ -4242,13 +4893,53 @@
                   }
                 }
               }
+            } else if (target.type === 'travel-add-category') {
+              const newCat = {
+                id: createId('travel-cat'),
+                nameBn,
+                nameEn,
+                iconKey: 'luggage',
+                isBuiltIn: false,
+                items: [],
+              };
+              state.travelCategories.push(newCat);
+              state.expandedTravelCategoryIds[newCat.id] = true;
+              saveTravelCategories();
+            } else if (target.type === 'travel-edit-category') {
+              const { cat } = findTravelEntry(target.catId);
+              if (cat) {
+                cat.nameBn = nameBn;
+                cat.nameEn = nameEn;
+                saveTravelCategories();
+              }
+            } else if (target.type === 'travel-add-item') {
+              const { cat } = findTravelEntry(target.catId);
+              if (cat) {
+                cat.items.push({
+                  id: createId('travel-item'),
+                  nameBn,
+                  nameEn,
+                  isBuiltIn: false,
+                  checked: false,
+                });
+                saveTravelCategories();
+              }
+            } else if (target.type === 'travel-edit-item') {
+              const { item } = findTravelEntry(target.catId, target.itemId);
+              if (item) {
+                item.nameBn = nameBn;
+                item.nameEn = nameEn;
+                saveTravelCategories();
+              }
             }
 
             if (mutatedMaster) {
               saveMasterCache();
               pushMasterDataToCloud();
             }
-            rebuildCategories();
+            if (!target.type.startsWith('travel-')) {
+              rebuildCategories();
+            }
             state.activeModal = null;
             state.entryTarget = null;
             state.modalError = '';
