@@ -259,15 +259,65 @@
             });
           `;
 
+          const hadInitialController = Boolean(navigator.serviceWorker.controller);
+          const notifyUpdateAvailable = () => {
+            try {
+              window.dispatchEvent(new CustomEvent('amar-bazar-sw-update-available'));
+            } catch {}
+          };
+
+          const watchRegistrationForUpdates = (registration) => {
+            if (!registration) return;
+            if (registration.waiting && navigator.serviceWorker.controller && hadInitialController) {
+              notifyUpdateAvailable();
+            }
+            registration.addEventListener('updatefound', () => {
+              const newWorker = registration.installing;
+              if (!newWorker) return;
+              newWorker.addEventListener('statechange', () => {
+                if (
+                  newWorker.state === 'installed' &&
+                  navigator.serviceWorker.controller &&
+                  hadInitialController
+                ) {
+                  notifyUpdateAvailable();
+                }
+              });
+            });
+          };
+
+          if (hadInitialController) {
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+              notifyUpdateAvailable();
+            });
+          }
+
+          try {
+            if (typeof navigator.serviceWorker.getRegistrations === 'function') {
+              navigator.serviceWorker
+                .getRegistrations()
+                .then((regs) => {
+                  regs.forEach((reg) => watchRegistrationForUpdates(reg));
+                })
+                .catch(() => {});
+            }
+          } catch {}
+
           try {
             const blob = new Blob([swCode], { type: 'application/javascript' });
             const swBlobUrl = URL.createObjectURL(blob);
-            navigator.serviceWorker.register(swBlobUrl).catch(() => {
-              // Browsers block blob: SW URLs by spec; fallback gracefully if sw.js isn't hosted separately
-              if (window.location.protocol === 'https:' || window.location.hostname === 'localhost') {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-              }
-            });
+            navigator.serviceWorker
+              .register(swBlobUrl)
+              .then((reg) => watchRegistrationForUpdates(reg))
+              .catch(() => {
+                // Browsers block blob: SW URLs by spec; fallback gracefully if sw.js isn't hosted separately
+                if (window.location.protocol === 'https:' || window.location.hostname === 'localhost') {
+                  navigator.serviceWorker
+                    .register('./sw.js')
+                    .then((reg) => watchRegistrationForUpdates(reg))
+                    .catch(() => {});
+                }
+              });
           } catch {
             // Ignore in unsupported contexts (e.g. file://)
           }
@@ -289,6 +339,7 @@
         const STORAGE_PERSONAL_CUSTOM_KEY = 'amar_bazar_personal_custom_v1';
         const STORAGE_PENDING_CLOUD_PUSH_KEY = 'amar_bazar_pending_cloud_push_v1';
         const SESSION_INSTALL_DISMISSED_KEY = 'amar_bazar_install_dismissed_session_v1';
+        const SESSION_AUTO_INSTALL_POPUP_DISMISSED_KEY = 'amar_bazar_auto_install_popup_dismissed_v1';
         const STORAGE_TRAVEL_DATA_KEY = 'amar_vromon_travel_data';
         const DEFAULT_ADMIN_PIN = '1234';
 
@@ -631,7 +682,7 @@
             quoteRequiredError: 'অনুগ্রহ করে অন্তত একটি ভাষায় বাণী লিখুন।',
             noQuotesSaved: 'কোনো আয়াত বা হাদিস সংরক্ষিত নেই।',
             infoButtonLabel: 'অ্যাপ তথ্য',
-            appOneLineDesc: 'পারিবারিক বাজারের সহজ ডিজিটাল তালিকা',
+            appOneLineDesc: 'পারিবারিক বাজার ও ভ্রমণ প্রস্তুতির সহজ ডিজিটাল তালিকা',
             creditLabelDefault: 'ডেভেলপড বাই',
             developerNameDefault: 'মো: মোস্তাফিজুর রহমান',
             editAppInfoButton: 'অ্যাপের তথ্য এডিট করুন',
@@ -654,7 +705,8 @@
             autoTranslateErrorFallback: 'অনুবাদ ব্যর্থ - মূল লেখা কপি হয়েছে',
             autoTranslateHint: 'এক ভাষায় লিখলে অন্যটি স্বয়ংক্রিয়ভাবে অনুবাদ হবে। চাইলে এডিট করতে পারবেন।',
             userGuideTitle: 'ব্যবহার নির্দেশিকা',
-            userGuideDefault: 'নির্দেশিকা শীঘ্রই যুক্ত করা হবে...',
+            userGuideDefault:
+              "লিস্ট করার সময় আপনি আপনার পছন্দনীয় ক্যাটাগরি, আইটেম এবং সাব-আইটেম যোগ করতে পারবেন। 'বাজার তালিকা'-য় ৩টি স্তর (যেমন: ক্যাটাগরি - গ্রোসারি, আইটেম - চিনি, সাব-আইটেম - লাল চিনি, সাদা চিনি) এবং 'ভ্রমণ তালিকা'-য় ২টি স্তর (ক্যাটাগরি ও আইটেম) অনুযায়ী তালিকা সাজানো যাবে। প্রয়োজনে যেকোনো সময় এডিট বা ডিলিট করতে পারবেন। এগুলি আপনার মোবাইলে সংরক্ষিত থাকবে ডিলিট না করা পর্যন্ত।",
             userGuideBnLabel: 'ব্যবহার নির্দেশিকা (বাংলা)',
             userGuideEnLabel: 'ব্যবহার নির্দেশিকা (ইংরেজি)',
             userGuidePlaceholderBn: 'নির্দেশিকা বা বুলেট পয়েন্ট লিখুন (প্রতি লাইনে একটি)...',
@@ -684,6 +736,12 @@
             travelEditItemTitle: 'ভ্রমণ আইটেম পরিবর্তন করুন',
             travelNameBnPlaceholder: 'যেমন: খাবার ও পানি',
             travelNameEnPlaceholder: 'যেমন: Snacks & Water',
+            autoInstallTitle: '📲 আমার বাজার অ্যাপস ইনস্টল করুন',
+            autoInstallSubtitle: 'অফলাইন ও অনলাইনে দ্রুত ব্যবহারের জন্য অ্যাপটি হোম স্ক্রিনে ইনস্টল করে নিন।',
+            autoInstallConfirm: 'ইনস্টল করুন',
+            autoInstallLater: 'পরে করব',
+            updateAvailableMessage: '✨ অ্যাপের নতুন আপডেট এসেছে! লেটেস্ট ফিচার পেতে আপডেট করুন।',
+            updateNowButton: 'এখনই আপডেট করুন',
           },
           en: {
             appTitle: 'My Shopping',
@@ -768,7 +826,7 @@
             quoteRequiredError: 'Please enter the verse or hadith text in at least one language.',
             noQuotesSaved: 'No verses or hadiths saved yet.',
             infoButtonLabel: 'App Info',
-            appOneLineDesc: 'Simple digital checklist for family grocery shopping',
+            appOneLineDesc: 'Simple digital checklist for family grocery shopping and travel prep',
             creditLabelDefault: 'Developed by',
             developerNameDefault: 'Md. Mostafizur Rahman',
             editAppInfoButton: 'Edit App Info',
@@ -791,7 +849,8 @@
             autoTranslateErrorFallback: 'Could not translate - copied source text',
             autoTranslateHint: 'Type in either language to auto-translate the other. You can edit anytime.',
             userGuideTitle: 'User Guide',
-            userGuideDefault: 'User guide will be added soon...',
+            userGuideDefault:
+              "While creating your list, you can add your preferred categories, items, and sub-items. In 'Shopping List', you can organize items in 3 levels (e.g., Category - Grocery, Item - Sugar, Sub-item - Brown Sugar, White Sugar), and in 'Travel List', you can organize items in 2 levels (Category and Item). You can edit or delete them anytime as needed. They remain saved on your phone until you delete them.",
             userGuideBnLabel: 'User Guide (Bengali)',
             userGuideEnLabel: 'User Guide (English)',
             userGuidePlaceholderBn: 'Write Bengali instructions or bullet points (one per line)...',
@@ -821,6 +880,12 @@
             travelEditItemTitle: 'Rename Travel Item',
             travelNameBnPlaceholder: 'e.g. খাবার ও পানি',
             travelNameEnPlaceholder: 'e.g. Snacks & Water',
+            autoInstallTitle: '📲 Install Amar Bazar App',
+            autoInstallSubtitle: 'Install the app on your home screen for fast offline and online access.',
+            autoInstallConfirm: 'Install Now',
+            autoInstallLater: 'Maybe Later',
+            updateAvailableMessage: '✨ A new update is available! Update now to get the latest features.',
+            updateNowButton: 'Update Now',
           },
         };
 
@@ -957,15 +1022,29 @@
             DEFAULT_APP_INFO.creditLabelEn,
             DEFAULT_APP_INFO.developerNameEn
           );
+          const oldDescBn = 'পারিবারিক বাজারের সহজ ডিজিটাল তালিকা';
+          const oldDescEn = 'Simple digital checklist for family grocery shopping';
+          const oldGuideBn = 'নির্দেশিকা শীঘ্রই যুক্ত করা হবে...';
+          const oldGuideEn = 'User guide will be added soon...';
+          const cleanDescBn =
+            typeof raw.descBn === 'string' && raw.descBn.trim() && raw.descBn.trim() !== oldDescBn
+              ? raw.descBn
+              : DEFAULT_APP_INFO.descBn;
+          const cleanDescEn =
+            typeof raw.descEn === 'string' && raw.descEn.trim() && raw.descEn.trim() !== oldDescEn
+              ? raw.descEn
+              : DEFAULT_APP_INFO.descEn;
+          const cleanGuideBn =
+            typeof raw.userGuideBn === 'string' && raw.userGuideBn.trim() && raw.userGuideBn.trim() !== oldGuideBn
+              ? raw.userGuideBn
+              : DEFAULT_APP_INFO.userGuideBn;
+          const cleanGuideEn =
+            typeof raw.userGuideEn === 'string' && raw.userGuideEn.trim() && raw.userGuideEn.trim() !== oldGuideEn
+              ? raw.userGuideEn
+              : DEFAULT_APP_INFO.userGuideEn;
           return {
-            descBn:
-              typeof raw.descBn === 'string' && raw.descBn.trim()
-                ? raw.descBn
-                : DEFAULT_APP_INFO.descBn,
-            descEn:
-              typeof raw.descEn === 'string' && raw.descEn.trim()
-                ? raw.descEn
-                : DEFAULT_APP_INFO.descEn,
+            descBn: cleanDescBn,
+            descEn: cleanDescEn,
             creditLabelBn:
               typeof raw.creditLabelBn === 'string' ? raw.creditLabelBn : legacyBn.label,
             creditLabelEn:
@@ -978,14 +1057,8 @@
               typeof raw.developerNameEn === 'string' && raw.developerNameEn.trim()
                 ? raw.developerNameEn
                 : legacyEn.name,
-            userGuideBn:
-              typeof raw.userGuideBn === 'string'
-                ? raw.userGuideBn
-                : DEFAULT_APP_INFO.userGuideBn,
-            userGuideEn:
-              typeof raw.userGuideEn === 'string'
-                ? raw.userGuideEn
-                : DEFAULT_APP_INFO.userGuideEn,
+            userGuideBn: cleanGuideBn,
+            userGuideEn: cleanGuideEn,
           };
         }
 
@@ -1323,6 +1396,51 @@
           try {
             sessionStorage.setItem(SESSION_INSTALL_DISMISSED_KEY, '1');
           } catch {}
+        }
+
+        function loadAutoInstallPopupDismissed() {
+          try {
+            return sessionStorage.getItem(SESSION_AUTO_INSTALL_POPUP_DISMISSED_KEY) === '1';
+          } catch {
+            return false;
+          }
+        }
+
+        function saveAutoInstallPopupDismissed() {
+          try {
+            sessionStorage.setItem(SESSION_AUTO_INSTALL_POPUP_DISMISSED_KEY, '1');
+          } catch {}
+        }
+
+        function performAppHardUpdate(toastMessage) {
+          showToast(toastMessage);
+          (async () => {
+            try {
+              if ('serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistrations === 'function') {
+                const regs = await navigator.serviceWorker.getRegistrations();
+                await Promise.allSettled(regs.map((r) => r.unregister()));
+              }
+            } catch {}
+            try {
+              if ('caches' in window && typeof caches.keys === 'function') {
+                const keys = await caches.keys();
+                await Promise.allSettled(keys.map((k) => caches.delete(k)));
+              }
+            } catch {}
+            setTimeout(() => {
+              try {
+                if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+                  const nextUrl = new URL(window.location.href);
+                  nextUrl.searchParams.set('_upd', String(Date.now()));
+                  window.location.replace(nextUrl.toString());
+                } else {
+                  window.location.reload();
+                }
+              } catch {
+                window.location.reload();
+              }
+            }, 700);
+          })();
         }
 
         function cloneDefaultTravelCategories() {
@@ -1671,13 +1789,16 @@
           isInstalled: isStandalone,
           isIOS: isIOSDevice,
           installBannerDismissed: loadInstallDismissed(),
+          autoInstallPopupDismissed: loadAutoInstallPopupDismissed(),
+          updateAvailable: false,
+          updatePopupDismissed: false,
           activeTab: 'shopping', // 'shopping' | 'travel'
           travelCategories: loadTravelCategories(),
           expandedCategoryIds: {},
           expandedTravelCategoryIds: {},
           expandedItemIds: {},
           logoTaps: [],
-          activeModal: null, // 'entry' | 'reset' | 'offline' | 'preview' | 'admin-pin' | 'change-pin' | 'quotes' | 'edit-info' | 'info' | 'ios-guide' | 'confirm-delete-travel'
+          activeModal: null, // 'entry' | 'reset' | 'offline' | 'preview' | 'admin-pin' | 'change-pin' | 'quotes' | 'edit-info' | 'info' | 'ios-guide' | 'confirm-delete-travel' | 'auto-install'
           entryTarget: null,
           travelDeleteTarget: null,
           quoteFormOpen: false,
@@ -3403,6 +3524,41 @@
           `;
         }
 
+        function renderUpdateAvailablePopupHtml() {
+          if (!state.updateAvailable || state.updatePopupDismissed) return '';
+          const t = TRANSLATIONS[state.language];
+          return `
+            <div class="fixed inset-x-3 top-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-full sm:max-w-md z-[68]" role="alertdialog" aria-live="polite">
+              <div class="rounded-2xl bg-white border border-emerald-300 shadow-2xl p-4 flex flex-col gap-3">
+                <div class="flex items-start justify-between gap-3">
+                  <p class="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug">${escapeHtml(t.updateAvailableMessage)}</p>
+                  <button
+                    type="button"
+                    data-action="dismiss-update-popup"
+                    aria-label="${escapeHtml(t.closeButton)}"
+                    class="min-w-[32px] min-h-[32px] -mt-1 -mr-1 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+                  >
+                    ${iconSvg('x', 'w-4 h-4')}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  data-action="apply-sw-update"
+                  class="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white text-sm font-semibold transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+                >
+                  <svg data-update-icon="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0" aria-hidden="true">
+                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                    <path d="M16 16h5v5" />
+                  </svg>
+                  <span>${escapeHtml(t.updateNowButton)}</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
         function renderActiveModalHtml() {
           const t = TRANSLATIONS[state.language];
           const modal = state.activeModal;
@@ -3635,6 +3791,43 @@
             `;
           }
 
+          if (modal === 'auto-install') {
+            return `
+              <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="auto-install-modal-title">
+                <div data-modal-panel="true" class="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 text-center">
+                  <button
+                    type="button"
+                    data-action="dismiss-auto-install"
+                    aria-label="${escapeHtml(t.closeButton)}"
+                    class="absolute top-3 right-3 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                  >
+                    ${iconSvg('x', 'w-5 h-5')}
+                  </button>
+                  <div class="flex justify-center mt-1 mb-3">${appLogoHtml('w-16 h-16', 'amarBazarAutoInstallLogoBg')}</div>
+                  <h3 id="auto-install-modal-title" class="text-lg font-bold text-slate-900 leading-snug">${escapeHtml(t.autoInstallTitle)}</h3>
+                  <p class="mt-2 text-sm text-slate-600 leading-relaxed">${escapeHtml(t.autoInstallSubtitle)}</p>
+                  <div class="mt-5 flex flex-col gap-2.5">
+                    <button
+                      type="button"
+                      data-action="auto-install-confirm"
+                      class="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white text-sm sm:text-base font-semibold transition-all cursor-pointer"
+                    >
+                      ${iconSvg('download', 'w-4 h-4 shrink-0')}
+                      <span>${escapeHtml(t.autoInstallConfirm)}</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-action="dismiss-auto-install"
+                      class="w-full min-h-[42px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                      ${escapeHtml(t.autoInstallLater)}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
           if (modal === 'info') {
             const displayDesc = getLocalizedName(state.appInfo.descBn, state.appInfo.descEn, state.language);
             const displayUserGuide = getLocalizedName(
@@ -3653,30 +3846,113 @@
               state.language
             );
 
+            const installGuideHtml =
+              state.language === 'en'
+                ? `
+                  <div id="info-install-guide" class="mt-3.5 rounded-[12px] bg-[#e8f5e9] border-l-4 border-[#1b5e20] p-[14px] text-left">
+                    <h4 class="text-[15px] sm:text-[16px] font-bold text-[#1b5e20] leading-[1.3]">📲 How to Install the App on Your Phone (Offline & Online):</h4>
+
+                    <div class="mt-3 space-y-2 text-[14px] sm:text-[15px] text-slate-800 leading-[1.35]">
+                      <p class="font-bold text-[#1b5e20]">🤖 For Android Phones:</p>
+
+                      <div>
+                        <p class="font-semibold text-slate-900">Method 1: From the Pop-up (Easiest)</p>
+                        <ol class="mt-1 space-y-1 list-none pl-0">
+                          <li>1. Open <a href="https://amar-bazar-bd.vercel.app" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#1565c0] underline break-all">https://amar-bazar-bd.vercel.app</a> in Chrome browser on your phone.</li>
+                          <li>2. A pop-up box saying 'Install Amar Bazar App' will appear—tap the 'Install Now' button.</li>
+                          <li>3. Confirm 'Install' and the app will be added to your phone's home screen. (Even if you dismiss the pop-up, you can install it next time you open the app or by following the guide in the Info (i) button.)</li>
+                        </ol>
+                      </div>
+
+                      <div class="pt-1">
+                        <p class="font-semibold text-slate-900">Method 2: From Chrome's Three-Dot (⋮) Menu</p>
+                        <ol class="mt-1 space-y-1 list-none pl-0">
+                          <li>1. With the app open in Chrome, tap the 3 dots (⋮) at the top-right corner.</li>
+                          <li>2. Select 'Add to Home screen' or 'Install app' from the menu.</li>
+                          <li>3. Tap 'Install' or 'Add' to install the app on your phone.</li>
+                        </ol>
+                      </div>
+                    </div>
+
+                    <div class="mt-3 pt-3 border-t border-[#1b5e20]/15 space-y-1.5 text-[14px] sm:text-[15px] text-slate-800 leading-[1.35]">
+                      <p class="font-bold text-[#1b5e20]">🍎 For iPhone / iPad Users:</p>
+                      <p class="text-[13px] sm:text-[14px] text-[#1b5e20]/90 italic">(Due to iOS security restrictions, the auto pop-up does not appear, so please add it manually using the steps below.)</p>
+                      <ol class="mt-1 space-y-1 list-none pl-0">
+                        <li>1. Open <a href="https://amar-bazar-bd.vercel.app" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#1565c0] underline break-all">https://amar-bazar-bd.vercel.app</a> in Safari (or Chrome) on your iPhone.</li>
+                        <li>2. Tap the Share icon (square with an upward arrow ⬆️) at the bottom-center in Safari (or top-right in Chrome).</li>
+                        <li>3. Scroll down slightly and tap 'Add to Home Screen'.</li>
+                        <li>4. Tap 'Add' at the top-right corner to install the app on your device.</li>
+                      </ol>
+                    </div>
+                  </div>
+                `
+                : `
+                  <div id="info-install-guide" class="mt-3.5 rounded-[12px] bg-[#e8f5e9] border-l-4 border-[#1b5e20] p-[14px] text-left font-tiro-bangla">
+                    <h4 class="text-[15px] sm:text-[16px] font-bold text-[#1b5e20] leading-[1.3]">📲 ফোনে অ্যাপসটি ইনস্টল করার নিয়ম (অফলাইন ও অনলাইন):</h4>
+
+                    <div class="mt-3 space-y-2.5 text-[15px] sm:text-[16px] text-slate-800 leading-[1.3]">
+                      <p class="font-bold text-[#1b5e20]">🤖 অ্যান্ড্রয়েড (Android) ফোনের জন্য:</p>
+
+                      <div>
+                        <p class="font-semibold text-slate-900">পদ্ধতি ১: পপ-আপ থেকে (সবচেয়ে সহজ)</p>
+                        <ol class="mt-1 space-y-1 list-none pl-0">
+                          <li>১. ফোনের Chrome ব্রাউজারে <a href="https://amar-bazar-bd.vercel.app" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#1565c0] underline break-all">https://amar-bazar-bd.vercel.app</a> লিংকটি ওপেন করুন।</li>
+                          <li>২. স্ক্রিনে 'আমার বাজার অ্যাপস ইনস্টল করুন' লেখা একটি পপ-আপ বক্স আসবে—সেখানে 'ইনস্টল করুন' বাটনে চাপ দিন।</li>
+                          <li>৩. এরপর 'Install' কনফার্ম করলেই অ্যাপটি আপনার ফোনের হোম স্ক্রিনে যুক্ত হয়ে যাবে। (পপ-আপ কেটে দিলেও পরে আবার ওপেন করলে বা ইনফো (i) বাটনের নির্দেশনা দেখে ইনস্টল করতে পারবেন)।</li>
+                        </ol>
+                      </div>
+
+                      <div class="pt-1">
+                        <p class="font-semibold text-slate-900">পদ্ধতি ২: Chrome ব্রাউজারের থ্রি-ডট (⋮) মেনু থেকে</p>
+                        <ol class="mt-1 space-y-1 list-none pl-0">
+                          <li>১. Chrome ব্রাউজারে অ্যাপটি ওপেন থাকা অবস্থায় একদম উপরে ডান কোণায় থাকা ৩টি ডটে (⋮) ট্যাপ করুন।</li>
+                          <li>২. মেনু থেকে 'Add to Home screen' অথবা 'Install app' অপশনটিতে ট্যাপ করুন।</li>
+                          <li>৩. এরপর 'Install' বা 'Add'-এ চাপ দিলেই অ্যাপটি ফোনে ইনস্টল হয়ে যাবে।</li>
+                        </ol>
+                      </div>
+                    </div>
+
+                    <div class="mt-3 pt-3 border-t border-[#1b5e20]/15 space-y-1.5 text-[15px] sm:text-[16px] text-slate-800 leading-[1.3]">
+                      <p class="font-bold text-[#1b5e20]">🍎 আইফোন (iPhone / iPad) ব্যবহারকারীদের জন্য:</p>
+                      <p class="text-[14px] sm:text-[15px] text-[#1b5e20]/90">(আইফোনে নিরাপত্তার কারণে অটো-পপআপ আসে না, তাই নিচের নিয়মে ম্যানুয়ালি হোম স্ক্রিনে যুক্ত করতে হবে)</p>
+                      <ol class="mt-1 space-y-1 list-none pl-0">
+                        <li>১. আইফোনের Safari (অথবা Chrome) ব্রাউজারে <a href="https://amar-bazar-bd.vercel.app" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#1565c0] underline break-all">https://amar-bazar-bd.vercel.app</a> লিংকটি ওপেন করুন।</li>
+                        <li>২. ব্রাউজারের একদম নিচে মাঝখানে (অথবা Chrome-এ উপরে ডান কোণায়) থাকা Share আইকনে (বক্সের ভেতর উপরের দিকে তীর চিহ্ন ⬆️) ট্যাপ করুন।</li>
+                        <li>৩. তালিকাটি একটু নিচের দিকে স্ক্রল করে 'Add to Home Screen' অপশনটিতে ট্যাপ করুন।</li>
+                        <li>৪. উপরে ডান কোণায় 'Add' বাটনে চাপ দিলেই অ্যাপটি আপনার মোবাইলে ইনস্টল হয়ে যাবে।</li>
+                      </ol>
+                    </div>
+                  </div>
+                `;
+
             return `
               <div data-modal-backdrop="true" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="developer-info-title">
-                <div data-modal-panel="true" class="relative w-full max-w-sm max-h-[85vh] flex flex-col rounded-2xl bg-white p-5 sm:p-6 shadow-xl border border-slate-200 text-center">
-                  <button
-                    type="button"
-                    data-action="check-app-update"
-                    aria-label="${escapeHtml(t.checkUpdateButton)}"
-                    class="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 min-h-[34px] px-2.5 py-1 rounded-xl border border-emerald-200 bg-emerald-50/90 text-[11px] sm:text-xs font-semibold text-emerald-800 hover:bg-emerald-100 active:scale-95 disabled:opacity-60 disabled:cursor-wait transition-all cursor-pointer"
-                  >
-                    <svg data-update-icon="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0" aria-hidden="true">
-                      <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                      <path d="M3 3v5h5" />
-                      <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                      <path d="M16 16h5v5" />
-                    </svg>
-                    <span>${escapeHtml(t.checkUpdateButton)}</span>
-                  </button>
-                  <button type="button" data-action="close-modal" aria-label="${escapeHtml(t.closeButton)}" class="absolute top-3 right-3 z-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
-                    ${iconSvg('x', 'w-5 h-5')}
-                  </button>
-                  <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-0.5 pt-7 sm:pt-5">
-                    <div class="flex justify-center mt-1 mb-3">${appLogoHtml('w-16 h-16', 'amarBazarInfoLogoBg')}</div>
-                    <h3 id="developer-info-title" class="text-xl font-bold text-slate-900">${escapeHtml(t.appTitle)}</h3>
-                    ${displayDesc ? `<p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(displayDesc)}</p>` : ''}
+                <div data-modal-panel="true" class="relative w-full max-w-sm max-h-[85vh] flex flex-col rounded-2xl bg-white shadow-xl border border-slate-200 overflow-hidden text-center">
+                  <div class="sticky top-0 z-20 shrink-0 flex items-center justify-between gap-2 px-4 py-3 bg-white border-b border-slate-200">
+                    <button
+                      type="button"
+                      data-action="check-app-update"
+                      aria-label="${escapeHtml(t.checkUpdateButton)}"
+                      class="inline-flex items-center gap-1.5 min-h-[34px] px-2.5 py-1 rounded-xl border border-emerald-200 bg-emerald-50 text-[11px] sm:text-xs font-semibold text-emerald-800 hover:bg-emerald-100 active:scale-95 disabled:opacity-60 disabled:cursor-wait transition-all cursor-pointer whitespace-nowrap"
+                    >
+                      <svg data-update-icon="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                        <path d="M16 16h5v5" />
+                      </svg>
+                      <span>${escapeHtml(t.checkUpdateButton)}</span>
+                    </button>
+                    <button type="button" data-action="close-modal" aria-label="${escapeHtml(t.closeButton)}" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer shrink-0">
+                      ${iconSvg('x', 'w-5 h-5')}
+                    </button>
+                  </div>
+
+                  <div id="info-modal-scroll-body" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-6 pt-5 pb-4">
+                    <div class="flex justify-center mb-3">${appLogoHtml('w-16 h-16', 'amarBazarInfoLogoBg')}</div>
+                    <h3 id="developer-info-title" class="text-xl font-bold text-slate-900 leading-tight">${escapeHtml(t.appTitle)}</h3>
+                    <p class="text-[15px] font-semibold text-emerald-700 leading-tight mt-0.5">${escapeHtml(t.appSubtitle)}</p>
+                    ${displayDesc ? `<p class="text-sm text-slate-600 mt-2 leading-relaxed">${escapeHtml(displayDesc)}</p>` : ''}
                     ${
                       displayUserGuide
                         ? `
@@ -3690,15 +3966,7 @@
                       `
                         : ''
                     }
-                    <div class="mt-3.5 rounded-[12px] bg-[#e8f5e9] border-l-4 border-[#1b5e20] p-[14px] text-left font-tiro-bangla">
-                      <h4 class="text-[15px] sm:text-[16px] font-bold text-[#1b5e20] leading-[1.25]">📲 ফোনে অ্যাপসটি ইনস্টল করার নিয়ম (অফলাইন ও অনলাইন):</h4>
-                      <ol class="mt-2 space-y-1 text-[15px] sm:text-[16px] text-slate-800 leading-[1.25] list-none pl-0">
-                        <li>১. লিংকটি Google Chrome ব্রাউজারে ওপেন করুন।</li>
-                        <li>২. ব্রাউজারের উপরে ডানপাশে থ্রি-ডট (⋮) মেনুতে ট্যাপ করুন।</li>
-                        <li>৩. "Install app" (অথবা "Add to Home screen") অপশনে ক্লিক করে ইনস্টল করুন।</li>
-                      </ol>
-                      <p class="mt-2 text-[14px] sm:text-[15px] font-medium text-[#1b5e20]/90 leading-[1.25]">(বিঃদ্রঃ একবার ইনস্টল করলে ইন্টারনেট ছাড়াও অফলাইন ও অনলাইন—উভয়ভাবেই ব্যবহার করতে পারবেন।)</p>
-                    </div>
+                    ${installGuideHtml}
                     ${
                       displayCreditLabel || displayDeveloperName
                         ? `
@@ -3710,7 +3978,10 @@
                         : ''
                     }
                   </div>
-                  <button type="button" data-action="close-modal" class="mt-4 shrink-0 w-full min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors cursor-pointer">${escapeHtml(t.closeButton)}</button>
+
+                  <div class="shrink-0 px-5 sm:px-6 pt-3 pb-4 bg-white border-t border-slate-100">
+                    <button type="button" data-action="close-modal" class="w-full min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors cursor-pointer">${escapeHtml(t.closeButton)}</button>
+                  </div>
                 </div>
               </div>
             `;
@@ -3972,6 +4243,7 @@
               </main>
 
               <div id="toast-container"></div>
+              ${renderUpdateAvailablePopupHtml()}
               ${renderFloatingInstallBannerHtml()}
               ${renderBottomActionBarHtml(totalSelected)}
               ${renderActiveModalHtml()}
@@ -4240,35 +4512,70 @@
               updateBtn.disabled = true;
               const spinIcon = updateBtn.querySelector('[data-update-icon="true"]');
               if (spinIcon) spinIcon.classList.add('animate-spin');
-              showToast(t.updatingAppToast);
+              performAppHardUpdate(t.updatingAppToast);
+              break;
+            }
 
-              (async () => {
-                try {
-                  if ('serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistrations === 'function') {
-                    const regs = await navigator.serviceWorker.getRegistrations();
-                    await Promise.allSettled(regs.map((r) => r.unregister()));
-                  }
-                } catch {}
-                try {
-                  if ('caches' in window && typeof caches.keys === 'function') {
-                    const keys = await caches.keys();
-                    await Promise.allSettled(keys.map((k) => caches.delete(k)));
-                  }
-                } catch {}
-                setTimeout(() => {
-                  try {
-                    if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-                      const nextUrl = new URL(window.location.href);
-                      nextUrl.searchParams.set('_upd', String(Date.now()));
-                      window.location.replace(nextUrl.toString());
-                    } else {
-                      window.location.reload();
+            case 'apply-sw-update': {
+              const updateBtn = btn;
+              if (updateBtn.disabled) break;
+              updateBtn.disabled = true;
+              const spinIcon = updateBtn.querySelector('[data-update-icon="true"]');
+              if (spinIcon) spinIcon.classList.add('animate-spin');
+              state.updatePopupDismissed = true;
+              performAppHardUpdate(t.updatingAppToast);
+              break;
+            }
+
+            case 'dismiss-update-popup':
+              state.updatePopupDismissed = true;
+              render();
+              break;
+
+            case 'dismiss-auto-install':
+              state.autoInstallPopupDismissed = true;
+              saveAutoInstallPopupDismissed();
+              if (state.activeModal === 'auto-install') {
+                state.activeModal = null;
+              }
+              render();
+              break;
+
+            case 'auto-install-confirm': {
+              state.autoInstallPopupDismissed = true;
+              saveAutoInstallPopupDismissed();
+              if (state.isInstalled) {
+                state.activeModal = null;
+                render();
+                break;
+              }
+              if (state.deferredPrompt && !state.isIOS) {
+                const promptEvent = state.deferredPrompt;
+                state.activeModal = null;
+                render();
+                promptEvent.prompt();
+                promptEvent.userChoice
+                  .then((choice) => {
+                    if (choice && choice.outcome === 'accepted') {
+                      state.isInstalled = true;
                     }
-                  } catch {
-                    window.location.reload();
+                    state.deferredPrompt = null;
+                    render();
+                  })
+                  .catch(() => {
+                    state.deferredPrompt = null;
+                    render();
+                  });
+              } else {
+                state.activeModal = 'info';
+                render();
+                requestAnimationFrame(() => {
+                  const guideEl = document.getElementById('info-install-guide');
+                  if (guideEl && typeof guideEl.scrollIntoView === 'function') {
+                    guideEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }
-                }, 700);
-              })();
+                });
+              }
               break;
             }
 
@@ -5133,7 +5440,18 @@
         window.addEventListener('appinstalled', () => {
           state.isInstalled = true;
           state.deferredPrompt = null;
+          state.autoInstallPopupDismissed = true;
+          if (state.activeModal === 'auto-install') {
+            state.activeModal = null;
+          }
           render();
+        });
+        window.addEventListener('amar-bazar-sw-update-available', () => {
+          if (!state.updateAvailable) {
+            state.updateAvailable = true;
+            state.updatePopupDismissed = false;
+            render();
+          }
         });
         if (window.matchMedia) {
           const standaloneMq = window.matchMedia('(display-mode: standalone)');
@@ -5141,6 +5459,9 @@
             if (ev.matches) {
               state.isInstalled = true;
               state.deferredPrompt = null;
+              if (state.activeModal === 'auto-install') {
+                state.activeModal = null;
+              }
               render();
             }
           };
@@ -5155,6 +5476,21 @@
         render();
         if (window.__AMAR_BAZAR_FIREBASE__ && window.__AMAR_BAZAR_FIREBASE__.isReady) {
           startFirestoreListener();
+        }
+
+        // Show automatic "Install App" pop-up after 1.5s if opened in regular browser mode
+        if (!state.isInstalled && !state.autoInstallPopupDismissed) {
+          setTimeout(() => {
+            if (
+              !state.isInstalled &&
+              !state.autoInstallPopupDismissed &&
+              !state.activeModal &&
+              !(state.updateAvailable && !state.updatePopupDismissed)
+            ) {
+              state.activeModal = 'auto-install';
+              render();
+            }
+          }, 1500);
         }
       })();
     </script>
