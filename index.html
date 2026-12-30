@@ -38,7 +38,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tiro+Bangla:ital,wght@0,400;0,700;1,400;1,700&display=swap"
       rel="stylesheet"
     />
 
@@ -68,6 +68,7 @@
     <style>
       :root {
         --font-sans: 'Plus Jakarta Sans', 'Hind Siliguri', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-bn: 'Tiro Bangla', 'Hind Siliguri', 'Noto Sans Bengali', serif;
       }
 
       html {
@@ -75,8 +76,53 @@
         -webkit-tap-highlight-color: transparent;
       }
 
+      html[lang="bn"],
+      html[lang="bn"] body {
+        font-family: var(--font-bn);
+        font-synthesis: weight style;
+      }
+
+      /* Bump Tiro Bangla scale by +1px across the entire app (rem-based utilities) */
+      html[lang="bn"] {
+        font-size: 17px;
+      }
+
+      html[lang="bn"] button,
+      html[lang="bn"] input,
+      html[lang="bn"] textarea,
+      html[lang="bn"] select {
+        font-family: var(--font-bn);
+      }
+
+      /* Bump arbitrary pixel text utilities by +1px in Bangla mode */
+      html[lang="bn"] .text-\[9px\] { font-size: 10px; }
+      html[lang="bn"] .text-\[10px\] { font-size: 11px; }
+      html[lang="bn"] .text-\[11px\] { font-size: 12px; }
+      html[lang="bn"] .text-\[12px\] { font-size: 13px; }
+      html[lang="bn"] .text-\[13px\] { font-size: 14px; }
+      html[lang="bn"] .text-\[14px\] { font-size: 15px; }
+      html[lang="bn"] .text-\[15px\] { font-size: 16px; }
+      @media (min-width: 640px) {
+        html[lang="bn"] .sm\:text-\[11px\] { font-size: 12px; }
+        html[lang="bn"] .sm\:text-\[13px\] { font-size: 14px; }
+        html[lang="bn"] .sm\:text-\[14px\] { font-size: 15px; }
+        html[lang="bn"] .sm\:text-\[15px\] { font-size: 16px; }
+        html[lang="bn"] .sm\:text-\[16px\] { font-size: 17px; }
+        html[lang="bn"] .sm\:text-\[17px\] { font-size: 18px; }
+      }
+
+      /* Keep compact Bangla controls crisp & single-line on narrow mobile screens */
+      html[lang="bn"] header,
+      html[lang="bn"] #bottom-selected-counter,
+      html[lang="bn"] [data-action="open-preview"],
+      html[lang="bn"] nav button {
+        letter-spacing: -0.01em;
+        word-spacing: -0.02em;
+      }
+
       .font-tiro-bangla {
-        font-family: 'Tiro Bangla', 'Hind Siliguri', 'Noto Sans Bengali', serif;
+        font-family: var(--font-bn);
+        font-synthesis: weight style;
       }
 
       body {
@@ -2629,7 +2675,7 @@
           // Update Reset button color
           const resetBtnEl = document.getElementById('header-reset-btn');
           if (resetBtnEl) {
-            resetBtnEl.className = `inline-flex items-center gap-0.5 sm:gap-1.5 min-h-[34px] sm:min-h-[44px] px-1.5 sm:px-3 py-1 sm:py-2 rounded-xl border text-[10px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            resetBtnEl.className = `inline-flex items-center gap-[2px] sm:gap-1.5 min-h-[34px] sm:min-h-[44px] px-[5px] sm:px-3 py-1 sm:py-2 rounded-xl border text-[10px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               total > 0
                 ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
                 : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -2739,21 +2785,21 @@
           const t = TRANSLATIONS[state.language];
           return `
             <header class="bg-white border-b border-slate-200/90">
-              <div class="max-w-5xl mx-auto px-2.5 sm:px-6 py-2 sm:py-3 flex items-center justify-between gap-1 sm:gap-2.5">
-                <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+              <div class="max-w-5xl mx-auto px-1.5 sm:px-6 py-2 sm:py-3 flex items-center justify-between gap-1 sm:gap-2.5">
+                <div class="flex items-center gap-1 sm:gap-2.5 shrink-0">
                   <button
                     type="button"
                     data-action="logo-tap"
                     aria-label="${escapeHtml(t.appTitle)}"
                     class="rounded-full shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-600 active:scale-95 transition-transform"
                   >
-                    ${appLogoHtml('w-8 h-8 sm:w-11 sm:h-11', 'amarBazarHeaderLogoBg')}
+                    ${appLogoHtml('w-[30px] h-[30px] sm:w-11 sm:h-11', 'amarBazarHeaderLogoBg')}
                   </button>
                   <div class="flex flex-col justify-center shrink-0">
-                    <h1 class="text-[13px] sm:text-base font-bold text-slate-900 leading-[1.12] whitespace-nowrap">
+                    <h1 class="text-[14px] sm:text-[17px] font-bold text-slate-900 leading-[1.12] whitespace-nowrap">
                       ${state.language === 'en' ? 'Bazar' : 'বাজার'}
                     </h1>
-                    <p class="text-[13px] sm:text-base font-bold text-emerald-700 leading-[1.12] whitespace-nowrap">
+                    <p class="text-[14px] sm:text-[17px] font-bold text-emerald-700 leading-[1.12] whitespace-nowrap">
                       ${state.language === 'en' ? 'Travel' : 'ভ্রমণ'}
                     </p>
                     ${
@@ -2764,7 +2810,7 @@
                   </div>
                 </div>
 
-                <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                <div class="flex items-center gap-[3px] sm:gap-2 shrink-0">
                   ${
                     !state.isInstalled && state.deferredPrompt
                       ? `<button type="button" data-action="install-pwa" class="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer">${iconSvg('download', 'w-4 h-4')}<span>${escapeHtml(t.installApp)}</span></button>`
@@ -2776,12 +2822,12 @@
                       : ''
                   }
 
-                  <div class="inline-flex items-center p-0.5 sm:p-1 rounded-xl bg-slate-100 border border-slate-200/80" role="group" aria-label="Language">
+                  <div class="inline-flex items-center p-[2px] sm:p-1 rounded-xl bg-slate-100 border border-slate-200/80" role="group" aria-label="Language">
                     <button
                       type="button"
                       data-action="set-lang"
                       data-lang="bn"
-                      class="min-h-[30px] sm:min-h-[36px] px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      class="font-tiro-bangla min-h-[30px] sm:min-h-[36px] px-[5px] sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         state.language === 'bn'
                           ? 'bg-emerald-700 text-white shadow-xs'
                           : 'text-slate-600 hover:text-slate-900'
@@ -2793,7 +2839,7 @@
                       type="button"
                       data-action="set-lang"
                       data-lang="en"
-                      class="min-h-[30px] sm:min-h-[36px] px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      class="font-sans min-h-[30px] sm:min-h-[36px] px-[5px] sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         state.language === 'en'
                           ? 'bg-emerald-700 text-white shadow-xs'
                           : 'text-slate-600 hover:text-slate-900'
@@ -2808,13 +2854,13 @@
                     type="button"
                     data-action="open-reset"
                     aria-label="${escapeHtml(t.resetButton)}"
-                    class="inline-flex items-center gap-0.5 sm:gap-1.5 min-h-[34px] sm:min-h-[44px] px-1.5 sm:px-3 py-1 sm:py-2 rounded-xl border text-[10px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    class="inline-flex items-center gap-[2px] sm:gap-1.5 min-h-[34px] sm:min-h-[44px] px-[5px] sm:px-3 py-1 sm:py-2 rounded-xl border text-[10px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       totalSelected > 0
                         ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
                         : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                     }"
                   >
-                    ${iconSvg('reset', 'w-3 h-3 sm:w-4 sm:h-4 shrink-0')}
+                    ${iconSvg('reset', 'w-[11px] h-[11px] sm:w-4 sm:h-4 shrink-0')}
                     <span>${escapeHtml(t.resetButton)}</span>
                   </button>
 
@@ -2823,11 +2869,11 @@
                     data-action="open-favorites"
                     aria-label="${escapeHtml(t.favoritesButton)}"
                     title="${escapeHtml(t.favoritesButton)}"
-                    class="relative inline-flex items-center gap-0.5 sm:gap-1.5 min-h-[34px] sm:min-h-[44px] px-1.5 sm:px-3 py-1 sm:py-2 rounded-xl border border-amber-300/90 bg-amber-50 text-amber-800 hover:bg-amber-100 text-[10px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    class="relative inline-flex items-center gap-[2px] sm:gap-1.5 min-h-[34px] sm:min-h-[44px] px-[5px] sm:px-3 py-1 sm:py-2 rounded-xl border border-amber-300/90 bg-amber-50 text-amber-800 hover:bg-amber-100 text-[10px] sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    ${iconSvg('star-filled', 'w-3 h-3 sm:w-4 sm:h-4 text-amber-500 shrink-0')}
+                    ${iconSvg('star-filled', 'w-[11px] h-[11px] sm:w-4 sm:h-4 text-amber-500 shrink-0')}
                     <span>${escapeHtml(t.favoritesButton)}</span>
-                    <span class="ml-0.5 min-w-[16px] h-[16px] sm:min-w-[20px] sm:h-[20px] px-1 inline-flex items-center justify-center rounded-full bg-amber-500 text-white text-[9px] sm:text-[11px] font-bold leading-none tabular-nums">${escapeHtml(formatNumber(state.favorites.length, state.language))}</span>
+                    <span class="ml-[1px] sm:ml-0.5 min-w-[15px] h-[15px] sm:min-w-[20px] sm:h-[20px] px-0.5 sm:px-1 inline-flex items-center justify-center rounded-full bg-amber-500 text-white text-[9px] sm:text-[11px] font-bold leading-none tabular-nums whitespace-nowrap">${escapeHtml(formatNumber(state.favorites.length, state.language))}</span>
                   </button>
 
                   <button
@@ -2835,9 +2881,9 @@
                     data-action="open-info"
                     aria-label="${escapeHtml(t.infoButtonLabel)}"
                     title="${escapeHtml(t.infoButtonLabel)}"
-                    class="w-[32px] h-[32px] sm:w-[34px] sm:h-[34px] rounded-full bg-white hover:bg-emerald-50/70 active:scale-95 flex items-center justify-center transition-all shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600"
+                    class="w-[28px] h-[28px] sm:w-[34px] sm:h-[34px] rounded-full bg-white hover:bg-emerald-50/70 active:scale-95 flex items-center justify-center transition-all shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600"
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" class="w-[32px] h-[32px] sm:w-[34px] sm:h-[34px] block" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" class="w-[28px] h-[28px] sm:w-[34px] sm:h-[34px] block" aria-hidden="true">
                       <circle cx="18" cy="18" r="15.5" fill="#ffffff" stroke="#16a34a" stroke-width="2.75" />
                       <text
                         x="17.2"
@@ -3669,7 +3715,7 @@
           const t = TRANSLATIONS[state.language];
           return `
             <div class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] pb-safe">
-              <div class="max-w-6xl mx-auto px-3 sm:px-6 pt-2 pb-1 flex items-center justify-between gap-2">
+              <div class="max-w-6xl mx-auto px-1.5 sm:px-6 pt-2 pb-1 flex items-center justify-between gap-1.5 sm:gap-2">
                 <div class="min-h-[44px] flex items-center shrink-0">
                   <span id="bottom-selected-counter" class="text-xs sm:text-sm font-bold tabular-nums whitespace-nowrap ${
                     totalSelected > 0 ? 'text-emerald-800' : 'text-slate-600'
@@ -3678,19 +3724,19 @@
                   </span>
                 </div>
 
-                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                  <button type="button" data-action="open-preview" class="inline-flex items-center justify-center gap-1 min-h-[44px] px-2.5 sm:px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-800 text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer">
-                    ${iconSvg('eye', 'w-4 h-4 text-emerald-700 shrink-0')}
+                <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                  <button type="button" data-action="open-preview" class="inline-flex items-center justify-center gap-1 min-h-[44px] px-1.5 sm:px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-800 text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer">
+                    ${iconSvg('eye', 'w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-700 shrink-0')}
                     <span>${escapeHtml(t.previewListButton)}</span>
                   </button>
 
-                  <button type="button" data-action="share-whatsapp" class="inline-flex items-center justify-center gap-1 min-h-[44px] px-2.5 sm:px-4 py-2 rounded-xl bg-[#15803D] hover:bg-[#166534] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer">
-                    ${iconSvg('message-circle', 'w-4 h-4 shrink-0')}
+                  <button type="button" data-action="share-whatsapp" class="inline-flex items-center justify-center gap-1 min-h-[44px] px-1.5 sm:px-4 py-2 rounded-xl bg-[#15803D] hover:bg-[#166534] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer">
+                    ${iconSvg('message-circle', 'w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0')}
                     <span>${escapeHtml(t.whatsappButton)}</span>
                   </button>
 
-                  <button type="button" data-action="share-sms" class="inline-flex items-center justify-center gap-1 min-h-[44px] px-2.5 sm:px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer">
-                    ${iconSvg('message-square', 'w-4 h-4 shrink-0')}
+                  <button type="button" data-action="share-sms" class="inline-flex items-center justify-center gap-1 min-h-[44px] px-1.5 sm:px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer">
+                    ${iconSvg('message-square', 'w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0')}
                     <span>${escapeHtml(t.smsButton)}</span>
                   </button>
                 </div>
