@@ -1542,6 +1542,11 @@
           }));
         }
 
+        const DEFAULT_TRAVEL_CAT_IDS = new Set(DEFAULT_TRAVEL_CATEGORIES.map((c) => c.id));
+        const DEFAULT_TRAVEL_ITEM_IDS = new Set(
+          DEFAULT_TRAVEL_CATEGORIES.flatMap((c) => c.items.map((i) => i.id))
+        );
+
         function sanitizeTravelCategories(rawList) {
           if (!Array.isArray(rawList)) return null;
           return rawList
@@ -1551,7 +1556,7 @@
               nameBn: String(cat.nameBn || cat.nameEn || '').trim(),
               nameEn: String(cat.nameEn || cat.nameBn || '').trim(),
               iconKey: typeof cat.iconKey === 'string' && cat.iconKey ? cat.iconKey : 'luggage',
-              isBuiltIn: Boolean(cat.isBuiltIn),
+              isBuiltIn: Boolean(cat.isBuiltIn) || DEFAULT_TRAVEL_CAT_IDS.has(cat.id),
               items: Array.isArray(cat.items)
                 ? cat.items
                     .filter((item) => item && typeof item === 'object' && typeof item.id === 'string')
@@ -1559,7 +1564,7 @@
                       id: item.id,
                       nameBn: String(item.nameBn || item.nameEn || '').trim(),
                       nameEn: String(item.nameEn || item.nameBn || '').trim(),
-                      isBuiltIn: Boolean(item.isBuiltIn),
+                      isBuiltIn: Boolean(item.isBuiltIn) || DEFAULT_TRAVEL_ITEM_IDS.has(item.id),
                       checked: Boolean(item.checked),
                     }))
                 : [],
@@ -3546,6 +3551,7 @@
                     const itemCount = category.items.length;
                     const checkedCount = countTravelCategoryChecked(category);
                     const isCatExpanded = !!state.expandedTravelCategoryIds[category.id];
+                    const canManageCat = state.isAdminMode || !category.isBuiltIn;
 
                     return `
                       <div class="rounded-2xl border bg-white overflow-hidden transition-colors ${
@@ -3567,7 +3573,7 @@
                               ${iconSvg(category.iconKey || 'luggage', 'w-5 h-5')}
                             </div>
                             <div class="flex-1 min-w-0">
-                              <div class="text-base sm:text-lg font-bold text-slate-900 truncate">${escapeHtml(categoryName)}</div>
+                              <div class="text-base sm:text-lg font-bold text-slate-900 leading-snug break-words">${escapeHtml(categoryName)}</div>
                               <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5 tabular-nums">
                                 <span>${escapeHtml(formatNumber(itemCount, state.language))} ${escapeHtml(t.itemsWord)}</span>
                                 ${
@@ -3585,14 +3591,17 @@
                             )}
                           </button>
 
-                          <div class="flex items-center gap-0.5 shrink-0">
+                          ${
+                            canManageCat
+                              ? `
+                          <div class="flex items-center gap-0.5 sm:gap-1 shrink-0">
                             <button
                               type="button"
                               data-action="travel-open-edit-category"
                               data-cat-id="${escapeHtml(category.id)}"
                               title="${escapeHtml(t.editButton)}"
                               aria-label="${escapeHtml(t.editButton)} ${escapeHtml(categoryName)}"
-                              class="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
+                              class="min-w-[36px] sm:min-w-[42px] min-h-[40px] flex items-center justify-center rounded-xl text-amber-700 hover:bg-amber-100/80 transition-colors cursor-pointer"
                             >
                               ${iconSvg('pencil', 'w-4 h-4')}
                             </button>
@@ -3602,11 +3611,14 @@
                               data-cat-id="${escapeHtml(category.id)}"
                               title="${escapeHtml(t.deleteButton)}"
                               aria-label="${escapeHtml(t.deleteButton)} ${escapeHtml(categoryName)}"
-                              class="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                              class="min-w-[36px] sm:min-w-[42px] min-h-[40px] flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                             >
                               ${iconSvg('trash', 'w-4 h-4')}
                             </button>
                           </div>
+                          `
+                              : ''
+                          }
                         </div>
 
                         ${
@@ -3624,6 +3636,7 @@
                                   : category.items
                                       .map((item) => {
                                         const itemName = getLocalizedName(item.nameBn, item.nameEn, state.language);
+                                        const canManageItem = state.isAdminMode || !item.isBuiltIn;
                                         return `
                                           <div class="px-3 sm:px-4 py-2 transition-colors ${
                                             item.checked ? 'bg-emerald-50/40' : 'hover:bg-slate-50/50'
@@ -3652,7 +3665,10 @@
                                                 </span>
                                               </button>
 
-                                              <div class="flex items-center gap-0.5 shrink-0">
+                                              ${
+                                                canManageItem
+                                                  ? `
+                                              <div class="flex items-center gap-0.5 sm:gap-1 shrink-0">
                                                 <button
                                                   type="button"
                                                   data-action="travel-open-edit-item"
@@ -3660,7 +3676,7 @@
                                                   data-item-id="${escapeHtml(item.id)}"
                                                   title="${escapeHtml(t.editButton)}"
                                                   aria-label="${escapeHtml(t.editButton)} ${escapeHtml(itemName)}"
-                                                  class="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
+                                                  class="min-w-[36px] sm:min-w-[42px] min-h-[40px] flex items-center justify-center rounded-xl text-amber-700 hover:bg-amber-100/80 transition-colors cursor-pointer"
                                                 >
                                                   ${iconSvg('pencil', 'w-4 h-4')}
                                                 </button>
@@ -3671,11 +3687,14 @@
                                                   data-item-id="${escapeHtml(item.id)}"
                                                   title="${escapeHtml(t.deleteButton)}"
                                                   aria-label="${escapeHtml(t.deleteButton)} ${escapeHtml(itemName)}"
-                                                  class="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                                  class="min-w-[36px] sm:min-w-[42px] min-h-[40px] flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                                                 >
                                                   ${iconSvg('trash', 'w-4 h-4')}
                                                 </button>
                                               </div>
+                                              `
+                                                  : ''
+                                              }
                                             </div>
                                           </div>
                                         `;
@@ -4920,12 +4939,15 @@
               render();
               break;
 
-            case 'travel-open-edit-category':
+            case 'travel-open-edit-category': {
+              const { cat } = findTravelEntry(catId);
+              if (!cat || (cat.isBuiltIn && !state.isAdminMode)) break;
               state.entryTarget = { type: 'travel-edit-category', catId };
               state.modalError = '';
               state.activeModal = 'entry';
               render();
               break;
+            }
 
             case 'travel-open-add-item':
               state.entryTarget = { type: 'travel-add-item', catId };
@@ -4934,16 +4956,19 @@
               render();
               break;
 
-            case 'travel-open-edit-item':
+            case 'travel-open-edit-item': {
+              const { item } = findTravelEntry(catId, itemId);
+              if (!item || (item.isBuiltIn && !state.isAdminMode)) break;
               state.entryTarget = { type: 'travel-edit-item', catId, itemId };
               state.modalError = '';
               state.activeModal = 'entry';
               render();
               break;
+            }
 
             case 'travel-delete-category': {
               const { cat } = findTravelEntry(catId);
-              if (!cat) break;
+              if (!cat || (cat.isBuiltIn && !state.isAdminMode)) break;
               const catName = getLocalizedName(cat.nameBn, cat.nameEn, state.language);
               if (cat.isBuiltIn || cat.items.length > 0) {
                 state.travelDeleteTarget = { type: 'category', catId: cat.id, name: catName };
@@ -4961,7 +4986,7 @@
 
             case 'travel-delete-item': {
               const { cat, item } = findTravelEntry(catId, itemId);
-              if (!cat || !item) break;
+              if (!cat || !item || (item.isBuiltIn && !state.isAdminMode)) break;
               const itemName = getLocalizedName(item.nameBn, item.nameEn, state.language);
               if (item.isBuiltIn) {
                 state.travelDeleteTarget = { type: 'item', catId: cat.id, itemId: item.id, name: itemName };
@@ -5729,7 +5754,7 @@
               saveTravelCategories();
             } else if (target.type === 'travel-edit-category') {
               const { cat } = findTravelEntry(target.catId);
-              if (cat) {
+              if (cat && (state.isAdminMode || !cat.isBuiltIn)) {
                 cat.nameBn = nameBn;
                 cat.nameEn = nameEn;
                 saveTravelCategories();
@@ -5748,7 +5773,7 @@
               }
             } else if (target.type === 'travel-edit-item') {
               const { item } = findTravelEntry(target.catId, target.itemId);
-              if (item) {
+              if (item && (state.isAdminMode || !item.isBuiltIn)) {
                 item.nameBn = nameBn;
                 item.nameEn = nameEn;
                 saveTravelCategories();
